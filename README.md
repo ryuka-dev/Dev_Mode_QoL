@@ -27,6 +27,10 @@ Directions are applied through the game's own `RotateTowardDirection`, which als
 controller's internal pitch/yaw, and are clamped to the target controller's own vertical limits so
 the first mouse movement afterwards does not snap the camera back.
 
+The player direction is read from the transform the player's camera controller rotates - the same
+one `Player.DirectionLooking` reads through `cameraControls` - and not from `Player.cameraRoot`,
+which the game samples when it places the dev camera but which only carries the animated camera bob.
+
 ### 2. Escape leaves the developer overlay
 
 Vanilla only closes the overlay with `F3`. Escape now peels off one layer at a time:

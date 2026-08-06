@@ -41,20 +41,30 @@ namespace DevModeQoL
             ExtendedCameraController devCameraController = ResolveDevCameraController(manager);
             if (devCameraController == null)
             {
-                Plugin.LogVerbose("Free camera controller not found; entry orientation left untouched.");
+                Plugin.Log.LogWarning("Free camera controller not found; entry orientation left untouched.");
                 return;
             }
 
-            // cameraRoot is the transform the game itself samples when it positions the dev camera.
-            Transform playerView = player.cameraRoot != null ? player.cameraRoot : GetPlayerViewFallback(player);
+            Transform playerView = GetPlayerViewTransform(player);
             if (playerView == null)
             {
+                Plugin.Log.LogWarning("Player view transform not found; entry orientation left untouched.");
                 return;
+            }
+
+            if (Plugin.VerboseLogging.Value)
+            {
+                Plugin.Log.LogInfo("Free camera entry: view " + Describe(playerView) + " "
+                    + Describe(playerView.forward)
+                    + ", cameraRoot " + (player.cameraRoot != null ? Describe(player.cameraRoot.forward) : "none")
+                    + ", target " + Describe(devCameraController.transform)
+                    + ", camera " + Describe(manager.GetCamera().transform) + ".");
             }
 
             if (ApplyLookDirection(devCameraController, playerView.forward))
             {
-                Plugin.LogVerbose("Free camera inherited the player view direction.");
+                Plugin.LogVerbose("Free camera now faces "
+                    + Describe(devCameraController.transform.forward) + ".");
             }
         }
 
@@ -94,7 +104,8 @@ namespace DevModeQoL
 
             if (ApplyLookDirection(player.playerCamController, devCamera.transform.forward))
             {
-                Plugin.LogVerbose("Player view direction inherited from the free camera.");
+                Plugin.LogVerbose("Player view direction inherited from the free camera "
+                    + Describe(devCamera.transform.forward) + ".");
             }
         }
 
@@ -116,9 +127,40 @@ namespace DevModeQoL
             return player != null ? player : null;
         }
 
-        private static Transform GetPlayerViewFallback(Player player)
+        /// <summary>
+        /// The transform that carries the player's look rotation. That is the one the player's
+        /// camera controller rotates, which is also what <c>Player.DirectionLooking</c> reads
+        /// through <c>cameraControls</c>.
+        ///
+        /// Deliberately not <c>Player.cameraRoot</c>: the game samples it when it positions the dev
+        /// camera, but it is the animated camera bob anchor, so its rotation is not the direction
+        /// the player is aiming at.
+        /// </summary>
+        private static Transform GetPlayerViewTransform(Player player)
         {
-            return player.playerCamController != null ? player.playerCamController.transform : null;
+            if (player.playerCamController != null)
+            {
+                return player.playerCamController.transform;
+            }
+
+            return player.cameraControls != null ? player.cameraControls : null;
+        }
+
+        private static string Describe(Vector3 direction)
+        {
+            return "(" + direction.x.ToString("0.00") + ", " + direction.y.ToString("0.00") + ", "
+                + direction.z.ToString("0.00") + ")";
+        }
+
+        private static string Describe(Transform transform)
+        {
+            string path = transform.name;
+            for (Transform parent = transform.parent; parent != null; parent = parent.parent)
+            {
+                path = parent.name + "/" + path;
+            }
+
+            return path;
         }
 
         /// <summary>
