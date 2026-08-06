@@ -71,6 +71,12 @@ namespace DevModeQoL
         /// <summary>T was pressed: the player will return to the spot the dev camera was aiming at.</summary>
         public void OnTeleportRequested()
         {
+            // Holding the teleport key repeats the game's own call, so only report the first one.
+            if (teleportRequested)
+            {
+                return;
+            }
+
             teleportRequested = true;
             Plugin.LogVerbose("Teleport requested; the player view direction will follow the free camera on exit.");
         }
