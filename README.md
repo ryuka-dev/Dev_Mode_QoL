@@ -62,7 +62,7 @@ msbuild "Dev Mode QoL.csproj" /p:Configuration=Release /p:DeployToSulfurProfile=
 | Property | Default |
 | --- | --- |
 | `SulfurGameDir` | `D:\SteamLibrary\steamapps\common\SULFUR` |
-| `SulfurGaleProfileDir` | the Gale `Default` profile |
+| `SulfurGaleProfileDir` | the Gale profile used for mod development |
 
 `DeployToSulfurProfile=true` copies the built assembly into the BepInEx profile and the
 `Thunderstore` folder.
