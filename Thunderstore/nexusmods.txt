@@ -1,0 +1,80 @@
+[font=Arial Black][color=DarkOrange][size=5][b]Dev Mode QoL[/b][/size][/color][/font]
+
+Quality of life fixes for SULFUR's developer overlay ([color=#ffff00]F3[/color]). Developer mode only - without it the
+mod stays inert.
+
+[color=RoyalBlue][b]The free camera keeps the view direction[/b][/color]
+
+Vanilla drops the view direction on both sides of the F3 transition, so the free camera starts
+facing wherever it was left and the player comes back facing wherever they left. Both hand-overs
+now work:
+
+[list]
+[*]Entering the free camera continues from the direction the player was looking at.[/*]
+[*]Leaving the free camera [b]after teleporting with [color=#ffff00]T[/color][/b] makes the player look where the free[/*]
+[/list]
+  camera was looking at the moment the overlay closed.
+[list]
+[*]Leaving the free camera [b]without[/b] a teleport changes nothing: the player returns to the[/*]
+[/list]
+  original spot with the original view direction, because the free camera can be far away from it.
+
+The teleport is remembered per free camera session and forgotten every time the overlay opens.
+
+[color=RoyalBlue][b]Escape leaves the overlay[/b][/color]
+
+Vanilla only closes the overlay with [color=#ffff00]F3[/color]. Escape now backs out one layer at a time.
+
+[list=1]
+[*]Level select list open - the game's own cancel closes the list, as before.[/*]
+[*]Spawn menu open - Escape closes the spawn menu.[/*]
+[*]Free camera only - Escape closes the overlay, exactly like [color=#ffff00]F3[/color].[/*]
+[/list]
+Gamepad cancel behaviour is unchanged.
+
+[color=RoyalBlue][b]Configuration[/b][/color]
+
+Settings live in [color=#ffff00]BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg[/color].
+
+[color=DodgerBlue][b]InheritOrientationOnEnter[/b][/color]
+
+Entering the free camera keeps the direction the player was looking at.
+
+[code][1 - Free Camera]
+InheritOrientationOnEnter = true[/code]
+[color=DodgerBlue][b]InheritOrientationOnExit[/b][/color]
+
+Leaving the free camera hands the camera direction back to the player, but only when the player
+was teleported with [color=#ffff00]T[/color] during that session.
+
+[code][1 - Free Camera]
+InheritOrientationOnExit = true[/code]
+[color=DodgerBlue][b]CloseWithEscape[/b][/color]
+
+Escape closes the spawn menu and the developer overlay.
+
+[code][2 - Menu]
+CloseWithEscape = true[/code]
+[color=DodgerBlue][b]VerboseLogging[/b][/color]
+
+Logs every camera hand-over and overlay close. Diagnostics only, it does not change behaviour.
+
+[code][3 - Diagnostics]
+VerboseLogging = false[/code]
+[color=RoyalBlue][b]Compatibility[/b][/color]
+
+Only touches the developer overlay, so it does not interact with gameplay mods. It patches
+[color=#ffff00]DevToolsManager[/color] and adds nothing to the normal game loop.
+
+[font=Arial Black][color=DarkOrange][size=5][b]Changelog[/b][/size][/color][/font]
+
+[color=RoyalBlue][b]1.0.0[/b][/color]
+
+[list]
+[*]The developer free camera ([color=#ffff00]F3[/color]) now continues from the direction the player was looking at.[/*]
+[*]After teleporting with [color=#ffff00]T[/color], leaving the free camera hands the camera direction back to the player.[/*]
+[/list]
+  Without a teleport the player keeps the original view direction.
+[list]
+[*]Escape closes the developer overlay, and closes the spawn menu first when it is open.[/*]
+[/list]
