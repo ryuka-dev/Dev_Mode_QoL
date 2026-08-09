@@ -27,9 +27,14 @@ Vanilla only closes the overlay with `F3`. Escape now backs out one layer at a t
 
 Gamepad cancel behaviour is unchanged.
 
-The game binds both `Escape` and `Backspace` to the same UI cancel. While the spawn menu's search
-box has focus those keys belong to the box: `Backspace` deletes a character and `Escape` leaves the
-box, and neither closes a menu.
+The game binds both `Escape` and `Backspace` to the same UI cancel, so `Backspace` used to close the
+spawn menu, and one press in the search box threw away everything typed instead of deleting one
+character. `Backspace` now never closes anything - that is `Escape`'s job - and in the search box it
+is plain text editing. The game's own handling is untouched, so `Backspace` still closes the level
+select list as it always did.
+
+`Escape` does reach a focused search box, which uses it to stop editing; only once the box has let
+go does `Escape` start closing menus.
 
 ## The overlay follows the game language
 
@@ -61,15 +66,24 @@ translation in the game's data and keep the game's own labels.
 Typing a Chinese name into the search box means switching input method for one word and switching
 back. The search accepts the latin spelling instead, typed the way a Chinese keyboard is typed.
 
-| Typed | Finds | Why |
-| --- | --- | --- |
-| `shouqiang` | 手枪 | full syllables |
-| `sq` | 手枪 | initials |
-| `shouq`, `sqiang` | 手枪 | the two mixed |
-| `shouqia` | 手枪 | a syllable left half-typed |
-| `shq` | 手枪 | `zh`/`ch`/`sh` typed in full |
-| `xdq`, `sdq` | 霰弹枪 | 霰 reads *xiàn* or *sǎn*; either works |
-| `lvjian`, `lujian` | 绿箭 | ü is spelled both ways |
+Every one of these finds 手枪:
+
+```text
+shouqiang    full syllables
+sq           initials
+shouq        full syllable, then an initial
+sqiang       an initial, then a full syllable
+shouqia      a syllable left half-typed
+shq          zh / ch / sh typed in full
+```
+
+A character read several ways is found under any of them, and ü is spelled both ways:
+
+```text
+xdq   sdq        both find 霰弹枪, because 霰 reads xian or san
+zjq   cjq        both find 重机枪, because 重 reads zhong or chong
+lvjian lujian    both find 绿箭
+```
 
 A character with several readings matches on any of them, spaces and brackets in a name are stepped
 over rather than typed, and `qiang` finds 手枪 as well - the match works anywhere in the name. Only

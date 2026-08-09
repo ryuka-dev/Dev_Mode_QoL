@@ -16,7 +16,7 @@ namespace DevModeQoL
     {
         public const string PluginGuid = "ryuka.sulfur.dev_mode_qol";
         public const string PluginName = "Dev Mode QoL";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginVersion = "1.1.0";
 
         internal static ManualLogSource Log { get; private set; }
 
@@ -62,6 +62,7 @@ namespace DevModeQoL
 
             harmony = new Harmony(PluginGuid);
             harmony.PatchAll(typeof(DevToolsManagerPatches));
+            harmony.PatchAll(typeof(TextInputPatches));
             PatchLevelButtons();
 
             Log.LogInfo(PluginName + " v" + PluginVersion + " loaded.");
@@ -141,7 +142,8 @@ namespace DevModeQoL
                 true,
                 "Escape closes the developer overlay. While the spawn menu is open Escape closes that menu first, "
                 + "and while the level select list is open the game's own cancel handling closes the list first. "
-                + "While the search box has focus the key belongs to the search box instead.");
+                + "While the search box has focus Escape leaves the search box first. Backspace never closes "
+                + "anything; the game binds it to the same cancel, but it stays plain text editing.");
 
             LocalizeItemNames = Config.Bind(
                 "2 - Menu",

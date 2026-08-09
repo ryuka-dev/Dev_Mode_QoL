@@ -18,7 +18,10 @@ namespace DevModeQoL
     /// reader. Escape then peels off one layer at a time: level select, spawn menu, overlay.
     ///
     /// That game event is also reached from Backspace, which the game binds to the same UI cancel.
-    /// A focused text field owns both keys, so no layer is peeled off while one has focus.
+    /// Backspace never peels off a layer here - that is Escape's job - and in the spawn menu's
+    /// search box it is stopped from reaching the field as a cancel at all, so it deletes one
+    /// character instead of throwing away everything typed so far. Escape does reach a focused
+    /// field, which uses it to stop editing before Escape starts peeling off menu layers.
     /// </summary>
     internal sealed class DevToolsEscapeInput : IDisposable
     {
@@ -82,9 +85,17 @@ namespace DevModeQoL
                 return;
             }
 
-            // The game routes both Escape and Backspace to this cancel. While a text field has
-            // focus those keys belong to the field - Backspace deletes a character and Escape
-            // leaves the field - so the spawn menu must not treat them as "close one layer".
+            // Backspace only reaches this event because the game binds it to the same UI cancel as
+            // Escape. Peeling off a menu layer is Escape's job; Backspace is only ever text
+            // editing. The game's own handling still runs, so Backspace keeps closing the level
+            // select list exactly as it did before this plugin.
+            if (IsBackspaceCancel())
+            {
+                return;
+            }
+
+            // Escape while a text field has focus belongs to the field, which uses it to stop
+            // editing. Only once the field has let go does Escape peel off a menu layer.
             if (IsTypingInTextField())
             {
                 return;
@@ -98,6 +109,51 @@ namespace DevModeQoL
 
             Plugin.LogVerbose("Escape closed the dev tools spawn menu.");
             manager.HideOptions();
+        }
+
+        /// <summary>
+        /// Whether a cancel aimed at <paramref name="field"/> is really just Backspace editing text
+        /// and must not be treated as a cancel at all.
+        ///
+        /// A text field reads a cancel as "stop editing and put back the text you started with".
+        /// That is what Escape should do, but the game binds Backspace to the same UI cancel, so in
+        /// the spawn menu's search box one Backspace threw away everything typed so far instead of
+        /// deleting one character. The field deletes that character on its own; all that is needed
+        /// is for the cancel not to undo it.
+        ///
+        /// Only the developer overlay's own search box is answered for, so every other text field
+        /// in the game keeps the behaviour it has.
+        /// </summary>
+        public bool IsBackspaceEditingText(TMP_InputField field)
+        {
+            if (field == null)
+            {
+                return false;
+            }
+
+            if (!IsBackspaceCancel())
+            {
+                return false;
+            }
+
+            DevToolsManager manager = StaticInstance<DevToolsManager>.Instance;
+            if (manager == null || !manager.shouldShow)
+            {
+                return false;
+            }
+
+            return ReferenceEquals(DevToolsInternals.GetFilterField(manager), field);
+        }
+
+        /// <summary>
+        /// Whether the cancel being handled came from Backspace rather than from Escape. Returns
+        /// false whenever that cannot be told apart - no keyboard, a gamepad button, or Escape held
+        /// down as well - so an uncertain cancel keeps the behaviour it already had.
+        /// </summary>
+        private static bool IsBackspaceCancel()
+        {
+            Keyboard keyboard = Keyboard.current;
+            return keyboard != null && keyboard.backspaceKey.isPressed && !keyboard.escapeKey.isPressed;
         }
 
         /// <summary>

@@ -41,9 +41,19 @@ Vanilla only closes the overlay with `F3`. Escape now peels off one layer at a t
 
 Gamepad cancel behaviour is unchanged.
 
-The game binds both `Escape` and `Backspace` to the same UI cancel. While a text field has focus -
-the spawn menu's search box - those keys belong to the field: `Backspace` deletes a character and
-`Escape` leaves the field, and neither closes a menu.
+The game binds both `Escape` and `Backspace` to the same UI cancel, which is the event this mod
+hooks. Two things follow from that, and both are handled:
+
+- **`Backspace` never closes anything.** Peeling off a menu layer is `Escape`'s job. The game's own
+  handling of the event is left alone, so `Backspace` still closes the level select list exactly as
+  it did before this mod.
+- **`Backspace` in the search box deletes one character.** A text field reads a cancel as "stop
+  editing and put back the text you started with", so one `Backspace` used to throw away everything
+  typed so far. The field deletes the character on its own; the cancel is simply stopped from
+  undoing it, and only for the developer overlay's own search box.
+
+`Escape` does reach a focused search box, which uses it to stop editing. Only once the box has let
+go does `Escape` start closing menus.
 
 ### 3. The overlay follows the game language
 
@@ -144,8 +154,11 @@ msbuild "Dev Mode QoL.csproj" /p:Configuration=Release /p:DeployToSulfurProfile=
   `ShowOptions`, `HideOptions`, `SpecialCancel`, `AfterListsPopulated`, `SetFilter`) and by the
   game's own language switch notification; no polling and no scene or object name guessing.
 - Every private field the plugin reads (`cameraController`, `levelPanel`, `selectorButtons`,
-  `selectedText`, and the three on `SelectorButton`) is optional: if a future game build renames
-  one, the affected step degrades instead of failing.
+  `selectedText`, `filterInputField`, and the three on `SelectorButton`) is optional: if a future
+  game build renames one, the affected step degrades instead of failing.
+- The only patch outside the game's own code is a prefix on `TMP_InputField.OnCancel`. It answers
+  for the developer overlay's search box and nothing else, and lets the cancel through whenever
+  that cannot be established.
 - The level list is filled from a closure, so there is no named method to hook. It is found by its
   signature at load time; a build without a match logs a warning and keeps the vanilla labels.
 - Search across languages covers the languages the game currently has in memory. The game keeps all

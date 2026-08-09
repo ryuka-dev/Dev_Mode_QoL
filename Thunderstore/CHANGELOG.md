@@ -1,12 +1,5 @@
 # Changelog
 
-## 1.2.0
-
-- The spawn menu search now finds Chinese item names by their pinyin, typed the way a Chinese
-  keyboard is typed: full syllables (`shouqiang`), initials (`sq`), the two mixed (`shouq`,
-  `sqiang`), a syllable left half-typed (`shouqia`), and `zh`/`ch`/`sh` typed in full (`shq`).
-  Characters read several ways match on any of them, so both `xdq` and `sdq` find 霰弹枪.
-
 ## 1.1.0
 
 - The developer overlay now follows the game language.
@@ -19,8 +12,15 @@
     uses for the current language. Labels that already cope are left alone.
 - The spawn menu search now finds an item by its name in any language the game has loaded, as well
   as by its internal asset name.
-- Fixed: `Backspace` in the spawn menu search box closed the menu instead of deleting a character.
-  While a text field has focus, `Escape` and `Backspace` now belong to the field.
+- The search also finds Chinese names by their pinyin, typed the way a Chinese keyboard is typed:
+  full syllables (`shouqiang`), initials (`sq`), the two mixed (`shouq`, `sqiang`), a syllable left
+  half-typed (`shouqia`), and `zh`/`ch`/`sh` typed in full (`shq`). Characters read several ways
+  match on any of them, so both `xdq` and `sdq` find 霰弹枪.
+- Fixed: `Backspace` closed the spawn menu, and one `Backspace` in the search box threw away
+  everything typed instead of deleting one character. The game binds `Backspace` to the same UI
+  cancel as `Escape`, and a text field reads a cancel as "stop editing and put back the text you
+  started with". `Backspace` is now only ever text editing; closing a menu is `Escape`'s job. The
+  game's own handling is untouched, so `Backspace` still closes the level select list as before.
 
 ## 1.0.0
 

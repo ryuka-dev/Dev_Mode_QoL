@@ -104,6 +104,7 @@
     <Compile Include="Localization\TranslationCatalog.cs" />
     <Compile Include="Patches\ChapterPanelPatches.cs" />
     <Compile Include="Patches\DevToolsManagerPatches.cs" />
+    <Compile Include="Patches\TextInputPatches.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>

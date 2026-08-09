@@ -22,6 +22,7 @@ namespace DevModeQoL
         private static FieldInfo levelPanelField;
         private static FieldInfo selectorButtonsField;
         private static FieldInfo selectedTextField;
+        private static FieldInfo filterInputFieldField;
         private static FieldInfo selectorItemField;
         private static FieldInfo selectorItemNameField;
         private static FieldInfo selectorTextField;
@@ -98,6 +99,27 @@ namespace DevModeQoL
             catch (Exception exception)
             {
                 Plugin.Log.LogWarning("Could not read the spawn menu buttons: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>The spawn menu's search box.</summary>
+        internal static TMP_InputField GetFilterField(DevToolsManager manager)
+        {
+            Resolve();
+
+            if (manager == null || filterInputFieldField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return filterInputFieldField.GetValue(manager) as TMP_InputField;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read the spawn menu search box: " + exception.Message);
                 return null;
             }
         }
@@ -222,6 +244,13 @@ namespace DevModeQoL
             if (selectedTextField == null)
             {
                 Plugin.Log.LogWarning("DevToolsManager.selectedText not found; the selected entry stays untranslated.");
+            }
+
+            filterInputFieldField = AccessTools.Field(typeof(DevToolsManager), "filterInputField");
+            if (filterInputFieldField == null)
+            {
+                Plugin.Log.LogWarning(
+                    "DevToolsManager.filterInputField not found; Backspace will clear the search box.");
             }
 
             selectorItemField = AccessTools.Field(typeof(SelectorButton), "item");

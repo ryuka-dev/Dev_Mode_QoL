@@ -32,6 +32,72 @@ Vanilla only closes the overlay with [color=#ffff00]F3[/color]. Escape now backs
 [/list]
 Gamepad cancel behaviour is unchanged.
 
+The game binds both [color=#ffff00]Escape[/color] and [color=#ffff00]Backspace[/color] to the same UI cancel, so [color=#ffff00]Backspace[/color] used to close the
+spawn menu, and one press in the search box threw away everything typed instead of deleting one
+character. [color=#ffff00]Backspace[/color] now never closes anything - that is [color=#ffff00]Escape[/color]'s job - and in the search box it
+is plain text editing. The game's own handling is untouched, so [color=#ffff00]Backspace[/color] still closes the level
+select list as it always did.
+
+[color=#ffff00]Escape[/color] does reach a focused search box, which uses it to stop editing; only once the box has let
+go does [color=#ffff00]Escape[/color] start closing menus.
+
+[color=RoyalBlue][b]The overlay follows the game language[/b][/color]
+
+The game is fully localized; the developer overlay is not. It labels spawn menu buttons with the
+untranslated authoring name - even though it already [i]sorts[/i] them by the translated one - and level
+buttons with the level's authoring identifier only.
+
+[list]
+[*]Spawn menu item buttons and the "selected" label now show the item name in the game's language,[/*]
+[/list]
+  the same one the inventory shows.
+[list]
+[*]Level select buttons keep their identifier line ([color=#ffff00]Act_01_Caves 2: MakerSet_Caves_B[/color]) and gain a[/*]
+[/list]
+  second line with the name the player sees in game ([color=#ffff00]Caves II[/color]).
+[list]
+[*]The search box now finds an item by its name in [b]any[/b] language the game has loaded, as well as[/*]
+[/list]
+  by its internal asset name. Type [color=#ffff00]bandage[/color], [color=#ffff00]绷带[/color] or [color=#ffff00]Verband[/color] and the same button shows up.
+[list]
+[*]Chinese names are also found by their pinyin, so there is no need to switch input method - see[/*]
+[/list]
+  below.
+[list]
+[*]Everything is rebuilt when the language is switched.[/*]
+[/list]
+The overlay also never had the game's font localization, so its labels use a latin-only font and a
+Chinese, Japanese, Korean or Cyrillic name draws blank. A label that cannot draw the text it was
+given is handed the font the game uses for the current language; a label that already copes keeps
+the overlay's original font, so an English game looks exactly as before.
+
+Names come from the game's own localization terms, so they always agree with the rest of the game.
+Unit, attribute and mutation buttons, the category buttons and the overlay readouts carry no
+translation in the game's data and keep the game's own labels.
+
+[color=RoyalBlue][b]Pinyin search[/b][/color]
+
+Typing a Chinese name into the search box means switching input method for one word and switching
+back. The search accepts the latin spelling instead, typed the way a Chinese keyboard is typed.
+
+Every one of these finds 手枪:
+
+[code]shouqiang    full syllables
+sq           initials
+shouq        full syllable, then an initial
+sqiang       an initial, then a full syllable
+shouqia      a syllable left half-typed
+shq          zh / ch / sh typed in full[/code]
+A character read several ways is found under any of them, and ü is spelled both ways:
+
+[code]xdq   sdq        both find 霰弹枪, because 霰 reads xian or san
+zjq   cjq        both find 重机枪, because 重 reads zhong or chong
+lvjian lujian    both find 绿箭[/code]
+A character with several readings matches on any of them, spaces and brackets in a name are stepped
+over rather than typed, and [color=#ffff00]qiang[/color] finds 手枪 as well - the match works anywhere in the name. Only
+a query written in latin letters is treated as pinyin; a query that already contains Chinese goes
+through plain text search.
+
 [color=RoyalBlue][b]Configuration[/b][/color]
 
 Settings live in [color=#ffff00]BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg[/color].
@@ -55,18 +121,84 @@ Escape closes the spawn menu and the developer overlay.
 
 [code][2 - Menu]
 CloseWithEscape = true[/code]
+[color=DodgerBlue][b]LocalizeItemNames[/b][/color]
+
+Spawn menu item buttons show the item name in the language the game is set to. Turn this off to see
+the authoring names instead.
+
+[code][2 - Menu]
+LocalizeItemNames = true[/code]
+[color=DodgerBlue][b]SearchEveryLanguage[/b][/color]
+
+The search box matches an item name in any language the game has loaded, as well as its internal
+asset name. Turn this off to search the visible names only.
+
+[code][2 - Menu]
+SearchEveryLanguage = true[/code]
+[color=DodgerBlue][b]PinyinSearch[/b][/color]
+
+The search box also matches Chinese names by how they are pronounced. Only applies to a query typed
+in latin letters.
+
+[code][2 - Menu]
+PinyinSearch = true[/code]
+[color=DodgerBlue][b]ShowLevelNames[/b][/color]
+
+Level select buttons get a second line with the level name the player sees in game.
+
+[code][2 - Menu]
+ShowLevelNames = true[/code]
 [color=DodgerBlue][b]VerboseLogging[/b][/color]
 
-Logs every camera hand-over and overlay close. Diagnostics only, it does not change behaviour.
+Logs every camera hand-over, overlay close and localization pass. Diagnostics only, it does not
+change behaviour.
 
 [code][3 - Diagnostics]
 VerboseLogging = false[/code]
 [color=RoyalBlue][b]Compatibility[/b][/color]
 
 Only touches the developer overlay, so it does not interact with gameplay mods. It patches
-[color=#ffff00]DevToolsManager[/color] and adds nothing to the normal game loop.
+[color=#ffff00]DevToolsManager[/color] and the developer level list, reads the game's localization data, and adds
+nothing to the normal game loop.
+
+[color=RoyalBlue][b]Credits[/b][/color]
+
+Pinyin readings are derived from the Unicode Han Database (Unicode License). The pinyin search
+behaviour follows [url=https://modrinth.com/mod/justenoughcharacters]Just Enough Characters[/url].
 
 [font=Arial Black][color=DarkOrange][size=5][b]Changelog[/b][/size][/color][/font]
+
+[color=RoyalBlue][b]1.1.0[/b][/color]
+
+[list]
+[*]The developer overlay now follows the game language.[/*]
+[*]Spawn menu item buttons and the selected entry label show the translated item name.[/*]
+[*]Level select buttons keep their identifier line and gain a second line with the level name the[/*]
+[/list]
+    player sees in game.
+[list]
+[*]Labels are rebuilt when the language is switched.[/*]
+[*]Labels whose own font cannot draw the translated name - the overlay ships a latin-only font,[/*]
+[/list]
+    so Chinese, Japanese, Korean and Cyrillic names came out blank - are given the font the game
+    uses for the current language. Labels that already cope are left alone.
+[list]
+[*]The spawn menu search now finds an item by its name in any language the game has loaded, as well[/*]
+[/list]
+  as by its internal asset name.
+[list]
+[*]The search also finds Chinese names by their pinyin, typed the way a Chinese keyboard is typed:[/*]
+[/list]
+  full syllables ([color=#ffff00]shouqiang[/color]), initials ([color=#ffff00]sq[/color]), the two mixed ([color=#ffff00]shouq[/color], [color=#ffff00]sqiang[/color]), a syllable left
+  half-typed ([color=#ffff00]shouqia[/color]), and [color=#ffff00]zh[/color]/[color=#ffff00]ch[/color]/[color=#ffff00]sh[/color] typed in full ([color=#ffff00]shq[/color]). Characters read several ways
+  match on any of them, so both [color=#ffff00]xdq[/color] and [color=#ffff00]sdq[/color] find 霰弹枪.
+[list]
+[*]Fixed: [color=#ffff00]Backspace[/color] closed the spawn menu, and one [color=#ffff00]Backspace[/color] in the search box threw away[/*]
+[/list]
+  everything typed instead of deleting one character. The game binds [color=#ffff00]Backspace[/color] to the same UI
+  cancel as [color=#ffff00]Escape[/color], and a text field reads a cancel as "stop editing and put back the text you
+  started with". [color=#ffff00]Backspace[/color] is now only ever text editing; closing a menu is [color=#ffff00]Escape[/color]'s job. The
+  game's own handling is untouched, so [color=#ffff00]Backspace[/color] still closes the level select list as before.
 
 [color=RoyalBlue][b]1.0.0[/b][/color]
 
