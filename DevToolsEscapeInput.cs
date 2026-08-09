@@ -1,7 +1,9 @@
 using System;
 using PerfectRandom.Sulfur.Core;
 using PerfectRandom.Sulfur.Core.DevTools;
+using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 
 namespace DevModeQoL
@@ -14,6 +16,9 @@ namespace DevModeQoL
     /// With the spawn menu open the UI map is active and Escape already reaches the game as
     /// <see cref="DevToolsManager.SpecialCancel"/>, so that event is used instead of a second key
     /// reader. Escape then peels off one layer at a time: level select, spawn menu, overlay.
+    ///
+    /// That game event is also reached from Backspace, which the game binds to the same UI cancel.
+    /// A focused text field owns both keys, so no layer is peeled off while one has focus.
     /// </summary>
     internal sealed class DevToolsEscapeInput : IDisposable
     {
@@ -77,6 +82,14 @@ namespace DevModeQoL
                 return;
             }
 
+            // The game routes both Escape and Backspace to this cancel. While a text field has
+            // focus those keys belong to the field - Backspace deletes a character and Escape
+            // leaves the field - so the spawn menu must not treat them as "close one layer".
+            if (IsTypingInTextField())
+            {
+                return;
+            }
+
             // Unknown or open: the level select list is the innermost layer and the game closes it.
             if (DevToolsInternals.IsLevelSelectOpen(manager) != false)
             {
@@ -85,6 +98,29 @@ namespace DevModeQoL
 
             Plugin.LogVerbose("Escape closed the dev tools spawn menu.");
             manager.HideOptions();
+        }
+
+        /// <summary>
+        /// Whether keyboard input currently belongs to a text field, such as the spawn menu's
+        /// filter box. The event system owns that answer: a focused input field is the selected
+        /// object for as long as it takes input.
+        /// </summary>
+        private static bool IsTypingInTextField()
+        {
+            EventSystem eventSystem = EventSystem.current;
+            if (eventSystem == null)
+            {
+                return false;
+            }
+
+            GameObject selected = eventSystem.currentSelectedGameObject;
+            if (selected == null)
+            {
+                return false;
+            }
+
+            TMP_InputField field = selected.GetComponent<TMP_InputField>();
+            return field != null && field.isFocused;
         }
 
         private void OnClosePerformed(InputAction.CallbackContext context)

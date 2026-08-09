@@ -41,6 +41,40 @@ Vanilla only closes the overlay with `F3`. Escape now peels off one layer at a t
 
 Gamepad cancel behaviour is unchanged.
 
+The game binds both `Escape` and `Backspace` to the same UI cancel. While a text field has focus -
+the spawn menu's search box - those keys belong to the field: `Backspace` deletes a character and
+`Escape` leaves the field, and neither closes a menu.
+
+### 3. The overlay follows the game language
+
+The game is fully localized, but the developer overlay is not: it labels spawn menu buttons with the
+untranslated authoring name even though it already *sorts* them by the translated one, and it labels
+level buttons with the level's authoring identifier only.
+
+| Element | Vanilla | With this mod |
+| --- | --- | --- |
+| Spawn menu item button | `Bandage` | The item name in the game's language, the same one the inventory shows. |
+| Selected entry label | `Bandage` | Same. |
+| Level select button | `Act_01_Caves 2: MakerSet_Caves_B` | Same line, plus a second line with the name the player sees in game (`Caves II`). |
+| Search box | Matches the visible name | Matches the item name in **any** language the game has loaded, plus the internal asset name. |
+
+The level button keeps its identifier line because that is what a developer needs to find a specific
+level; the translated name is added under it rather than replacing it.
+
+Names come from the game's own localization terms (`Items/…`, `Environments/…`), so they always
+agree with the rest of the game, and every label is rebuilt when the language is switched.
+
+The overlay also predates the game's font localization: it carries no `FontLocalizer`, so its
+labels keep the latin font baked into the prefab and a translated name draws blank in Chinese,
+Japanese, Korean or Cyrillic. A label whose own font cannot draw the text it was given is handed
+the font the game resolved for the current language (`AsyncAssetLoading.fontCache`, the same asset
+`FontLocalizer` hands the rest of the UI). Labels that already cope keep the overlay's original
+font, so an English game looks exactly as before.
+
+Unit, attribute and mutation buttons carry no translated name in the game's data and keep the
+game's own labels. So do the category buttons and the overlay's readouts, which are developer
+strings with no translation to follow.
+
 ## Configuration
 
 `BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg`
@@ -50,7 +84,10 @@ Gamepad cancel behaviour is unchanged.
 | `1 - Free Camera / InheritOrientationOnEnter` | `true` | Inherit the player view direction when entering the free camera. |
 | `1 - Free Camera / InheritOrientationOnExit` | `true` | Hand the free camera direction back to the player after a teleport. |
 | `2 - Menu / CloseWithEscape` | `true` | Escape closes the spawn menu / the overlay. |
-| `3 - Diagnostics / VerboseLogging` | `false` | Log each hand-over. Diagnostics only. |
+| `2 - Menu / LocalizeItemNames` | `true` | Spawn menu item buttons show the translated item name. |
+| `2 - Menu / SearchEveryLanguage` | `true` | The search box matches item names in any loaded language. |
+| `2 - Menu / ShowLevelNames` | `true` | Level buttons get a second line with the in-game level name. |
+| `3 - Diagnostics / VerboseLogging` | `false` | Log each hand-over and localization pass. Diagnostics only. |
 
 ## Building
 
@@ -75,6 +112,12 @@ msbuild "Dev Mode QoL.csproj" /p:Configuration=Release /p:DeployToSulfurProfile=
 
 - Developer mode only. Without it the overlay never turns on and the mod stays inert.
 - Everything is driven by the dev tools lifecycle (`TurnOn`, `TurnOff`, `TeleportPlayer`,
-  `ShowOptions`, `HideOptions`, `SpecialCancel`); no polling and no scene or object name guessing.
-- The two private fields the plugin reads (`cameraController`, `levelPanel`) are optional: if a
-  future game build renames them the affected step degrades instead of failing.
+  `ShowOptions`, `HideOptions`, `SpecialCancel`, `AfterListsPopulated`, `SetFilter`) and by the
+  game's own language switch notification; no polling and no scene or object name guessing.
+- Every private field the plugin reads (`cameraController`, `levelPanel`, `selectorButtons`,
+  `selectedText`, and the three on `SelectorButton`) is optional: if a future game build renames
+  one, the affected step degrades instead of failing.
+- The level list is filled from a closure, so there is no named method to hook. It is found by its
+  signature at load time; a build without a match logs a warning and keeps the vanilla labels.
+- Search across languages covers the languages the game currently has in memory. The game keeps all
+  of them loaded by default, so in practice that is every language it ships.

@@ -1,21 +1,30 @@
 using System;
+using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using PerfectRandom.Sulfur.Core.DevTools;
+using PerfectRandom.Sulfur.Core.Items;
 using PerfectRandom.Sulfur.Core.Movement;
+using TMPro;
 using UnityEngine;
 
 namespace DevModeQoL
 {
     /// <summary>
-    /// Single place where this plugin reaches into <see cref="DevToolsManager"/> state that the game
-    /// does not expose publicly. Every accessor degrades to "unknown" instead of throwing, so a
-    /// changed game build can only cost a fallback, never a crash.
+    /// Single place where this plugin reaches into <see cref="DevToolsManager"/> and
+    /// <see cref="SelectorButton"/> state that the game does not expose publicly. Every accessor
+    /// degrades to "unknown" instead of throwing, so a changed game build can only cost a fallback,
+    /// never a crash.
     /// </summary>
     internal static class DevToolsInternals
     {
         private static FieldInfo cameraControllerField;
         private static FieldInfo levelPanelField;
+        private static FieldInfo selectorButtonsField;
+        private static FieldInfo selectedTextField;
+        private static FieldInfo selectorItemField;
+        private static FieldInfo selectorItemNameField;
+        private static FieldInfo selectorTextField;
         private static bool resolved;
 
         /// <summary>The dev camera controller as referenced by the manager itself.</summary>
@@ -69,6 +78,119 @@ namespace DevModeQoL
             }
         }
 
+        /// <summary>
+        /// Every spawn menu button the game built, or null when the list cannot be read. The list
+        /// instance is the manager's own, so it must be treated as read-only.
+        /// </summary>
+        internal static List<SelectorButton> GetSelectorButtons(DevToolsManager manager)
+        {
+            Resolve();
+
+            if (manager == null || selectorButtonsField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return selectorButtonsField.GetValue(manager) as List<SelectorButton>;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read the spawn menu buttons: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>The label above the spawn menu that names the currently selected entry.</summary>
+        internal static TextMeshProUGUI GetSelectedLabel(DevToolsManager manager)
+        {
+            Resolve();
+
+            if (manager == null || selectedTextField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return selectedTextField.GetValue(manager) as TextMeshProUGUI;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read the selected entry label: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The item a spawn menu button stands for, or null when the button stands for something
+        /// else (a unit, an attribute, a mutation) or when the field cannot be read.
+        /// </summary>
+        internal static ItemDefinition GetSelectorItem(SelectorButton button)
+        {
+            Resolve();
+
+            if (button == null || selectorItemField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return selectorItemField.GetValue(button) as ItemDefinition;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read a spawn menu button's item: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>The label a spawn menu button draws its name in.</summary>
+        internal static TextMeshProUGUI GetSelectorLabel(SelectorButton button)
+        {
+            Resolve();
+
+            if (button == null || selectorTextField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return selectorTextField.GetValue(button) as TextMeshProUGUI;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read a spawn menu button's label: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// The name the game's own filter matches a spawn menu button on. Kept in step with the
+        /// visible label so the game keeps filtering on what the player can read.
+        /// </summary>
+        internal static void SetSelectorSearchName(SelectorButton button, string searchName)
+        {
+            Resolve();
+
+            if (button == null || selectorItemNameField == null || string.IsNullOrEmpty(searchName))
+            {
+                return;
+            }
+
+            try
+            {
+                selectorItemNameField.SetValue(button, searchName);
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not rename a spawn menu button: " + exception.Message);
+            }
+        }
+
         private static void Resolve()
         {
             if (resolved)
@@ -88,6 +210,26 @@ namespace DevModeQoL
             if (levelPanelField == null)
             {
                 Plugin.Log.LogWarning("DevToolsManager.levelPanel not found; Escape will not close the spawn menu.");
+            }
+
+            selectorButtonsField = AccessTools.Field(typeof(DevToolsManager), "selectorButtons");
+            if (selectorButtonsField == null)
+            {
+                Plugin.Log.LogWarning("DevToolsManager.selectorButtons not found; spawn menu names stay untranslated.");
+            }
+
+            selectedTextField = AccessTools.Field(typeof(DevToolsManager), "selectedText");
+            if (selectedTextField == null)
+            {
+                Plugin.Log.LogWarning("DevToolsManager.selectedText not found; the selected entry stays untranslated.");
+            }
+
+            selectorItemField = AccessTools.Field(typeof(SelectorButton), "item");
+            selectorItemNameField = AccessTools.Field(typeof(SelectorButton), "itemName");
+            selectorTextField = AccessTools.Field(typeof(SelectorButton), "text");
+            if (selectorItemField == null || selectorItemNameField == null || selectorTextField == null)
+            {
+                Plugin.Log.LogWarning("SelectorButton internals not found; spawn menu names stay untranslated.");
             }
         }
     }

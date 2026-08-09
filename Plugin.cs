@@ -1,20 +1,22 @@
+using System.Reflection;
 using BepInEx;
 using BepInEx.Configuration;
 using BepInEx.Logging;
+using DevModeQoL.Localization;
 using DevModeQoL.Patches;
 using HarmonyLib;
 
 namespace DevModeQoL
 {
     /// <summary>
-    /// Entry point. Owns configuration, the Harmony lifecycle and the two feature services.
+    /// Entry point. Owns configuration, the Harmony lifecycle and the feature services.
     /// </summary>
     [BepInPlugin(PluginGuid, PluginName, PluginVersion)]
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string PluginGuid = "ryuka.sulfur.dev_mode_qol";
         public const string PluginName = "Dev Mode QoL";
-        public const string PluginVersion = "1.0.0";
+        public const string PluginVersion = "1.1.0";
 
         internal static ManualLogSource Log { get; private set; }
 
@@ -24,9 +26,18 @@ namespace DevModeQoL
         /// <summary>Adds Escape as a way out of the dev overlay.</summary>
         internal static DevToolsEscapeInput EscapeInput { get; private set; }
 
+        /// <summary>Translates the spawn menu's item names and widens its search.</summary>
+        internal static SpawnMenuLocalization SpawnMenu { get; private set; }
+
+        /// <summary>Adds the in-game level name to the level select list.</summary>
+        internal static LevelMenuLocalization LevelMenu { get; private set; }
+
         internal static ConfigEntry<bool> InheritOrientationOnEnter;
         internal static ConfigEntry<bool> InheritOrientationOnExit;
         internal static ConfigEntry<bool> CloseWithEscape;
+        internal static ConfigEntry<bool> LocalizeItemNames;
+        internal static ConfigEntry<bool> SearchEveryLanguage;
+        internal static ConfigEntry<bool> ShowLevelNames;
         internal static ConfigEntry<bool> VerboseLogging;
 
         private Harmony harmony;
@@ -38,11 +49,19 @@ namespace DevModeQoL
             BindConfig();
 
             Orientation = new FreeCameraOrientation();
+
             EscapeInput = new DevToolsEscapeInput();
             EscapeInput.Initialize();
 
+            SpawnMenu = new SpawnMenuLocalization();
+            SpawnMenu.Initialize();
+
+            LevelMenu = new LevelMenuLocalization();
+            LevelMenu.Initialize();
+
             harmony = new Harmony(PluginGuid);
             harmony.PatchAll(typeof(DevToolsManagerPatches));
+            PatchLevelButtons();
 
             Log.LogInfo(PluginName + " v" + PluginVersion + " loaded.");
         }
@@ -61,7 +80,42 @@ namespace DevModeQoL
                 EscapeInput = null;
             }
 
+            if (SpawnMenu != null)
+            {
+                SpawnMenu.Dispose();
+                SpawnMenu = null;
+            }
+
+            if (LevelMenu != null)
+            {
+                LevelMenu.Dispose();
+                LevelMenu = null;
+            }
+
+            GameLanguage.Detach();
             Orientation = null;
+        }
+
+        /// <summary>
+        /// The level button hook has no stable name to patch by, so it is looked up and patched by
+        /// hand. A build without a match loses the level names and keeps everything else.
+        /// </summary>
+        private void PatchLevelButtons()
+        {
+            MethodInfo target = ChapterPanelPatches.FindLevelButtonBuilder();
+            if (target == null)
+            {
+                Log.LogWarning(
+                    "The level list builder was not found in this game build; "
+                    + "level buttons keep the game's identifier line only.");
+                return;
+            }
+
+            harmony.Patch(
+                target,
+                postfix: new HarmonyMethod(
+                    typeof(ChapterPanelPatches),
+                    nameof(ChapterPanelPatches.LevelButtonsCreatedPostfix)));
         }
 
         private void BindConfig()
@@ -85,13 +139,36 @@ namespace DevModeQoL
                 "CloseWithEscape",
                 true,
                 "Escape closes the developer overlay. While the spawn menu is open Escape closes that menu first, "
-                + "and while the level select list is open the game's own cancel handling closes the list first.");
+                + "and while the level select list is open the game's own cancel handling closes the list first. "
+                + "While the search box has focus the key belongs to the search box instead.");
+
+            LocalizeItemNames = Config.Bind(
+                "2 - Menu",
+                "LocalizeItemNames",
+                true,
+                "Spawn menu item buttons show the item name in the language the game is set to, "
+                + "the same name the inventory shows. Turn this off to see the authoring names instead.");
+
+            SearchEveryLanguage = Config.Bind(
+                "2 - Menu",
+                "SearchEveryLanguage",
+                true,
+                "The spawn menu search finds an item by its name in any language the game has loaded, "
+                + "as well as by its internal asset name. Turn this off to search the visible names only.");
+
+            ShowLevelNames = Config.Bind(
+                "2 - Menu",
+                "ShowLevelNames",
+                true,
+                "Level select buttons get a second line with the level name the player sees in game, "
+                + "in the language the game is set to. The first line keeps the level identifier.");
 
             VerboseLogging = Config.Bind(
                 "3 - Diagnostics",
                 "VerboseLogging",
                 false,
-                "Log every camera hand-over and overlay close. Diagnostics only - does not change behaviour.");
+                "Log every camera hand-over, overlay close and localization pass. "
+                + "Diagnostics only - does not change behaviour.");
         }
 
         internal static void LogVerbose(string message)

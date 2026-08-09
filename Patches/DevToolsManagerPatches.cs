@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using PerfectRandom.Sulfur.Core.DevTools;
+using PerfectRandom.Sulfur.Core.Items;
 
 namespace DevModeQoL.Patches
 {
@@ -66,6 +67,29 @@ namespace DevModeQoL.Patches
             Run("HideOptions", () => Plugin.EscapeInput.OnSpawnMenuClosed());
         }
 
+        [HarmonyPostfix]
+        [HarmonyPatch("AfterListsPopulated")]
+        private static void AfterListsPopulatedPostfix(DevToolsManager __instance)
+        {
+            // The one moment where every spawn menu button exists and none has been shown yet.
+            Run("AfterListsPopulated", () => Plugin.SpawnMenu.OnListsPopulated(__instance));
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch("SetFilter")]
+        private static void SetFilterPostfix(string value)
+        {
+            // Runs after the game filtered on the visible names, and only widens that result.
+            Run("SetFilter", () => Plugin.SpawnMenu.OnFilterApplied(value));
+        }
+
+        [HarmonyPostfix]
+        [HarmonyPatch(nameof(DevToolsManager.SetSelectedItem))]
+        private static void SetSelectedItemPostfix(DevToolsManager __instance, ItemDefinition item)
+        {
+            Run("SetSelectedItem", () => Plugin.SpawnMenu.OnItemSelected(__instance, item));
+        }
+
         [HarmonyPrefix]
         [HarmonyPatch(nameof(DevToolsManager.SpecialCancel))]
         private static void SpecialCancelPrefix(DevToolsManager __instance, bool byGamepad)
@@ -77,7 +101,8 @@ namespace DevModeQoL.Patches
 
         private static void Run(string hook, Action action)
         {
-            if (Plugin.Orientation == null || Plugin.EscapeInput == null)
+            if (Plugin.Orientation == null || Plugin.EscapeInput == null
+                || Plugin.SpawnMenu == null || Plugin.LevelMenu == null)
             {
                 return;
             }

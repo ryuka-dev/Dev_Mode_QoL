@@ -27,6 +27,33 @@ Vanilla only closes the overlay with `F3`. Escape now backs out one layer at a t
 
 Gamepad cancel behaviour is unchanged.
 
+The game binds both `Escape` and `Backspace` to the same UI cancel. While the spawn menu's search
+box has focus those keys belong to the box: `Backspace` deletes a character and `Escape` leaves the
+box, and neither closes a menu.
+
+## The overlay follows the game language
+
+The game is fully localized; the developer overlay is not. It labels spawn menu buttons with the
+untranslated authoring name - even though it already *sorts* them by the translated one - and level
+buttons with the level's authoring identifier only.
+
+- Spawn menu item buttons and the "selected" label now show the item name in the game's language,
+  the same one the inventory shows.
+- Level select buttons keep their identifier line (`Act_01_Caves 2: MakerSet_Caves_B`) and gain a
+  second line with the name the player sees in game (`Caves II`).
+- The search box now finds an item by its name in **any** language the game has loaded, as well as
+  by its internal asset name. Type `bandage`, `绷带` or `Verband` and the same button shows up.
+- Everything is rebuilt when the language is switched.
+
+The overlay also never had the game's font localization, so its labels use a latin-only font and a
+Chinese, Japanese, Korean or Cyrillic name draws blank. A label that cannot draw the text it was
+given is handed the font the game uses for the current language; a label that already copes keeps
+the overlay's original font, so an English game looks exactly as before.
+
+Names come from the game's own localization terms, so they always agree with the rest of the game.
+Unit, attribute and mutation buttons, the category buttons and the overlay readouts carry no
+translation in the game's data and keep the game's own labels.
+
 ## Configuration
 
 Settings live in `BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg`.
@@ -59,9 +86,39 @@ Escape closes the spawn menu and the developer overlay.
 CloseWithEscape = true
 ```
 
+### LocalizeItemNames
+
+Spawn menu item buttons show the item name in the language the game is set to. Turn this off to see
+the authoring names instead.
+
+```ini
+[2 - Menu]
+LocalizeItemNames = true
+```
+
+### SearchEveryLanguage
+
+The search box matches an item name in any language the game has loaded, as well as its internal
+asset name. Turn this off to search the visible names only.
+
+```ini
+[2 - Menu]
+SearchEveryLanguage = true
+```
+
+### ShowLevelNames
+
+Level select buttons get a second line with the level name the player sees in game.
+
+```ini
+[2 - Menu]
+ShowLevelNames = true
+```
+
 ### VerboseLogging
 
-Logs every camera hand-over and overlay close. Diagnostics only, it does not change behaviour.
+Logs every camera hand-over, overlay close and localization pass. Diagnostics only, it does not
+change behaviour.
 
 ```ini
 [3 - Diagnostics]
@@ -71,4 +128,5 @@ VerboseLogging = false
 ## Compatibility
 
 Only touches the developer overlay, so it does not interact with gameplay mods. It patches
-`DevToolsManager` and adds nothing to the normal game loop.
+`DevToolsManager` and the developer level list, reads the game's localization data, and adds
+nothing to the normal game loop.
