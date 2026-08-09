@@ -16,7 +16,7 @@ namespace DevModeQoL
     {
         public const string PluginGuid = "ryuka.sulfur.dev_mode_qol";
         public const string PluginName = "Dev Mode QoL";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.2.0";
 
         internal static ManualLogSource Log { get; private set; }
 
@@ -37,6 +37,7 @@ namespace DevModeQoL
         internal static ConfigEntry<bool> CloseWithEscape;
         internal static ConfigEntry<bool> LocalizeItemNames;
         internal static ConfigEntry<bool> SearchEveryLanguage;
+        internal static ConfigEntry<bool> PinyinSearch;
         internal static ConfigEntry<bool> ShowLevelNames;
         internal static ConfigEntry<bool> VerboseLogging;
 
@@ -155,6 +156,15 @@ namespace DevModeQoL
                 true,
                 "The spawn menu search finds an item by its name in any language the game has loaded, "
                 + "as well as by its internal asset name. Turn this off to search the visible names only.");
+
+            PinyinSearch = Config.Bind(
+                "2 - Menu",
+                "PinyinSearch",
+                true,
+                "The spawn menu search also matches Chinese names by how they are pronounced, typed "
+                + "the way a Chinese keyboard is typed: full syllables (shouqiang), initials (sq), "
+                + "the two mixed (shouq), and characters with several readings match on any of them. "
+                + "Only applies to a query typed in latin letters.");
 
             ShowLevelNames = Config.Bind(
                 "2 - Menu",

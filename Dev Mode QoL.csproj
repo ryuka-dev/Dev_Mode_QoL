@@ -98,12 +98,17 @@
     <Compile Include="Localization\GameLanguage.cs" />
     <Compile Include="Localization\LevelMenuLocalization.cs" />
     <Compile Include="Localization\OverlayFonts.cs" />
+    <Compile Include="Localization\PinyinName.cs" />
+    <Compile Include="Localization\PinyinTable.cs" />
     <Compile Include="Localization\SpawnMenuLocalization.cs" />
     <Compile Include="Localization\TranslationCatalog.cs" />
     <Compile Include="Patches\ChapterPanelPatches.cs" />
     <Compile Include="Patches\DevToolsManagerPatches.cs" />
     <Compile Include="Plugin.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Localization\PinyinTable.bin" />
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
   <Target Name="DeployToGaleProfile" AfterTargets="Build" Condition="'$(DeployToSulfurProfile)' == 'true'">

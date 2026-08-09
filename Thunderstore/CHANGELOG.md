@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.0
+
+- The spawn menu search now finds Chinese item names by their pinyin, typed the way a Chinese
+  keyboard is typed: full syllables (`shouqiang`), initials (`sq`), the two mixed (`shouq`,
+  `sqiang`), a syllable left half-typed (`shouqia`), and `zh`/`ch`/`sh` typed in full (`shq`).
+  Characters read several ways match on any of them, so both `xdq` and `sdq` find 霰弹枪.
+
 ## 1.1.0
 
 - The developer overlay now follows the game language.

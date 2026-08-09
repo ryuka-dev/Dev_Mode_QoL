@@ -24,12 +24,18 @@ namespace DevModeQoL.Localization
         /// <summary>One item button plus everything the filter box is allowed to match it on.</summary>
         private sealed class ItemEntry
         {
-            internal ItemEntry(SelectorButton button, TextMeshProUGUI label, ItemDefinition item, string[] searchableText)
+            internal ItemEntry(
+                SelectorButton button,
+                TextMeshProUGUI label,
+                ItemDefinition item,
+                string[] searchableText,
+                PinyinName[] spokenNames)
             {
                 Button = button;
                 Label = label;
                 Item = item;
                 SearchableText = searchableText;
+                SpokenNames = spokenNames;
             }
 
             internal SelectorButton Button { get; private set; }
@@ -41,7 +47,10 @@ namespace DevModeQoL.Localization
             /// <summary>Lower-cased names in every installed language, plus the asset name.</summary>
             private string[] SearchableText { get; set; }
 
-            internal bool Matches(string lowerCaseFilter)
+            /// <summary>Those of the names written in han characters, ready for pinyin matching.</summary>
+            private PinyinName[] SpokenNames { get; set; }
+
+            internal bool Matches(string lowerCaseFilter, bool usePinyin)
             {
                 for (int i = 0; i < SearchableText.Length; i++)
                 {
@@ -51,9 +60,22 @@ namespace DevModeQoL.Localization
                     }
                 }
 
+                if (usePinyin)
+                {
+                    for (int i = 0; i < SpokenNames.Length; i++)
+                    {
+                        if (SpokenNames[i].Matches(lowerCaseFilter))
+                        {
+                            return true;
+                        }
+                    }
+                }
+
                 return false;
             }
         }
+
+        private static readonly PinyinName[] NoSpokenNames = new PinyinName[0];
 
         private readonly List<ItemEntry> entries = new List<ItemEntry>();
 
@@ -99,11 +121,14 @@ namespace DevModeQoL.Localization
                     continue;
                 }
 
+                string[] searchableText = BuildSearchableText(item);
+
                 entries.Add(new ItemEntry(
                     button,
                     DevToolsInternals.GetSelectorLabel(button),
                     item,
-                    BuildSearchableText(item)));
+                    searchableText,
+                    BuildSpokenNames(searchableText)));
             }
 
             GameLanguage.EnsureAttached();
@@ -111,7 +136,8 @@ namespace DevModeQoL.Localization
 
             Plugin.LogVerbose(
                 "Indexed " + entries.Count + " spawn menu items across " + TranslationCatalog.LanguageCount
-                + " language(s); current language is " + (TranslationCatalog.CurrentLanguage ?? "unknown") + ".");
+                + " language(s); current language is " + (TranslationCatalog.CurrentLanguage ?? "unknown")
+                + "; pinyin search " + (PinyinTable.IsAvailable ? "ready" : "unavailable") + ".");
         }
 
         /// <summary>
@@ -130,6 +156,10 @@ namespace DevModeQoL.Localization
 
             string lowerCaseFilter = filter.ToLowerInvariant();
 
+            // Pinyin only answers a query spelled in latin letters. A query that already contains
+            // han characters is answered by the plain substring pass above it.
+            bool usePinyin = Plugin.PinyinSearch.Value && IsLatin(lowerCaseFilter);
+
             for (int i = 0; i < entries.Count; i++)
             {
                 ItemEntry entry = entries[i];
@@ -138,7 +168,7 @@ namespace DevModeQoL.Localization
                     continue;
                 }
 
-                bool visible = entry.Matches(lowerCaseFilter);
+                bool visible = entry.Matches(lowerCaseFilter, usePinyin);
                 if (visible == entry.Button.gameObject.activeSelf)
                 {
                     // The game already reached the same answer; leave the object alone.
@@ -221,6 +251,46 @@ namespace DevModeQoL.Localization
             string[] result = new string[searchable.Count];
             searchable.CopyTo(result);
             return result;
+        }
+
+        /// <summary>
+        /// Prepares the names written in han characters for pinyin matching. The others are already
+        /// covered by plain substring search and are skipped.
+        /// </summary>
+        private static PinyinName[] BuildSpokenNames(string[] searchableText)
+        {
+            List<PinyinName> spoken = null;
+
+            for (int i = 0; i < searchableText.Length; i++)
+            {
+                PinyinName name = PinyinName.Create(searchableText[i]);
+                if (name == null)
+                {
+                    continue;
+                }
+
+                if (spoken == null)
+                {
+                    spoken = new List<PinyinName>(2);
+                }
+
+                spoken.Add(name);
+            }
+
+            return spoken == null ? NoSpokenNames : spoken.ToArray();
+        }
+
+        private static bool IsLatin(string filter)
+        {
+            for (int i = 0; i < filter.Length; i++)
+            {
+                if (filter[i] > 'z' || filter[i] < 'a')
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private static void Add(HashSet<string> searchable, string text)

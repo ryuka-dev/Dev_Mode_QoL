@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="Dev Mode QoL.csproj" Id="432a7c4f-5025-4532-a106-fd4260c1cc27" />
+  <Project Path="Tests/PinyinMatching/PinyinMatching.csproj" Id="7d1e6c02-9a44-4f31-8f57-1c6b0a5d2e18" />
 </Solution>

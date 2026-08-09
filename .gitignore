@@ -6,6 +6,9 @@ obj/
 .vs/
 *.user
 
+# Local dependencies of the data generation script
+Tools/pylibs/
+
 # Build products / packaging artifacts (never committed)
 *.dll
 *.zip

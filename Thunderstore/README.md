@@ -43,6 +43,8 @@ buttons with the level's authoring identifier only.
   second line with the name the player sees in game (`Caves II`).
 - The search box now finds an item by its name in **any** language the game has loaded, as well as
   by its internal asset name. Type `bandage`, `绷带` or `Verband` and the same button shows up.
+- Chinese names are also found by their pinyin, so there is no need to switch input method - see
+  below.
 - Everything is rebuilt when the language is switched.
 
 The overlay also never had the game's font localization, so its labels use a latin-only font and a
@@ -53,6 +55,26 @@ the overlay's original font, so an English game looks exactly as before.
 Names come from the game's own localization terms, so they always agree with the rest of the game.
 Unit, attribute and mutation buttons, the category buttons and the overlay readouts carry no
 translation in the game's data and keep the game's own labels.
+
+## Pinyin search
+
+Typing a Chinese name into the search box means switching input method for one word and switching
+back. The search accepts the latin spelling instead, typed the way a Chinese keyboard is typed.
+
+| Typed | Finds | Why |
+| --- | --- | --- |
+| `shouqiang` | 手枪 | full syllables |
+| `sq` | 手枪 | initials |
+| `shouq`, `sqiang` | 手枪 | the two mixed |
+| `shouqia` | 手枪 | a syllable left half-typed |
+| `shq` | 手枪 | `zh`/`ch`/`sh` typed in full |
+| `xdq`, `sdq` | 霰弹枪 | 霰 reads *xiàn* or *sǎn*; either works |
+| `lvjian`, `lujian` | 绿箭 | ü is spelled both ways |
+
+A character with several readings matches on any of them, spaces and brackets in a name are stepped
+over rather than typed, and `qiang` finds 手枪 as well - the match works anywhere in the name. Only
+a query written in latin letters is treated as pinyin; a query that already contains Chinese goes
+through plain text search.
 
 ## Configuration
 
@@ -106,6 +128,16 @@ asset name. Turn this off to search the visible names only.
 SearchEveryLanguage = true
 ```
 
+### PinyinSearch
+
+The search box also matches Chinese names by how they are pronounced. Only applies to a query typed
+in latin letters.
+
+```ini
+[2 - Menu]
+PinyinSearch = true
+```
+
 ### ShowLevelNames
 
 Level select buttons get a second line with the level name the player sees in game.
@@ -130,3 +162,8 @@ VerboseLogging = false
 Only touches the developer overlay, so it does not interact with gameplay mods. It patches
 `DevToolsManager` and the developer level list, reads the game's localization data, and adds
 nothing to the normal game loop.
+
+## Credits
+
+Pinyin readings are derived from the Unicode Han Database (Unicode License). The pinyin search
+behaviour follows [Just Enough Characters](https://modrinth.com/mod/justenoughcharacters).
