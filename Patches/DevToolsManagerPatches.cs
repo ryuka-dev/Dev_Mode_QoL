@@ -67,6 +67,23 @@ namespace DevModeQoL.Patches
             Run("HideOptions", () => Plugin.EscapeInput.OnSpawnMenuClosed());
         }
 
+        [HarmonyPrefix]
+        [HarmonyPatch("PopulateSpawnMenuItems")]
+        private static void PopulateSpawnMenuItemsPrefix(DevToolsManager __instance)
+        {
+            // The item lists are complete and no button has been built from them yet.
+            Run("PopulateSpawnMenuItems", () => Plugin.SpawnCatalog.OnPopulatingItems(__instance));
+        }
+
+        [HarmonyFinalizer]
+        [HarmonyPatch("PopulateSpawnMenuItems")]
+        private static void PopulateSpawnMenuItemsFinalizer()
+        {
+            // A finalizer rather than a postfix: the borrowed item data goes back even if the
+            // game's own population throws. Returning void leaves any exception untouched.
+            Run("PopulateSpawnMenuItems (finalizer)", () => Plugin.SpawnCatalog.OnItemsPopulated());
+        }
+
         [HarmonyPostfix]
         [HarmonyPatch("AfterListsPopulated")]
         private static void AfterListsPopulatedPostfix(DevToolsManager __instance)
@@ -102,7 +119,8 @@ namespace DevModeQoL.Patches
         private static void Run(string hook, Action action)
         {
             if (Plugin.Orientation == null || Plugin.EscapeInput == null
-                || Plugin.SpawnMenu == null || Plugin.LevelMenu == null)
+                || Plugin.SpawnMenu == null || Plugin.LevelMenu == null
+                || Plugin.SpawnCatalog == null)
             {
                 return;
             }

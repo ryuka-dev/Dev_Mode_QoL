@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.2.0
+
+- The spawn menu now lists every item the game has. Vanilla builds the list from the items tagged
+  for it and then drops any item whose data still says it is not part of the early access build,
+  which hides 17 items that shipped long ago - `Dinner Jacket` among them. That flag is read
+  nowhere else in the game, so those items work normally everywhere except in the overlay. The list
+  is now completed from the game's own item registry and the filter is lifted while the menu is
+  built. Items the game leaves out on purpose, such as weapons flagged as not usable by the player,
+  stay out.
+- New setting `ShowEveryItem` (on by default) turns that back into the vanilla list.
+
 ## 1.1.0
 
 - The developer overlay now follows the game language.

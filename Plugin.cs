@@ -16,7 +16,7 @@ namespace DevModeQoL
     {
         public const string PluginGuid = "ryuka.sulfur.dev_mode_qol";
         public const string PluginName = "Dev Mode QoL";
-        public const string PluginVersion = "1.1.0";
+        public const string PluginVersion = "1.2.0";
 
         internal static ManualLogSource Log { get; private set; }
 
@@ -29,12 +29,16 @@ namespace DevModeQoL
         /// <summary>Translates the spawn menu's item names and widens its search.</summary>
         internal static SpawnMenuLocalization SpawnMenu { get; private set; }
 
+        /// <summary>Completes the list of items the spawn menu offers.</summary>
+        internal static SpawnMenuCatalog SpawnCatalog { get; private set; }
+
         /// <summary>Adds the in-game level name to the level select list.</summary>
         internal static LevelMenuLocalization LevelMenu { get; private set; }
 
         internal static ConfigEntry<bool> InheritOrientationOnEnter;
         internal static ConfigEntry<bool> InheritOrientationOnExit;
         internal static ConfigEntry<bool> CloseWithEscape;
+        internal static ConfigEntry<bool> ShowEveryItem;
         internal static ConfigEntry<bool> LocalizeItemNames;
         internal static ConfigEntry<bool> SearchEveryLanguage;
         internal static ConfigEntry<bool> PinyinSearch;
@@ -56,6 +60,8 @@ namespace DevModeQoL
 
             SpawnMenu = new SpawnMenuLocalization();
             SpawnMenu.Initialize();
+
+            SpawnCatalog = new SpawnMenuCatalog();
 
             LevelMenu = new LevelMenuLocalization();
             LevelMenu.Initialize();
@@ -86,6 +92,12 @@ namespace DevModeQoL
             {
                 SpawnMenu.Dispose();
                 SpawnMenu = null;
+            }
+
+            if (SpawnCatalog != null)
+            {
+                SpawnCatalog.Dispose();
+                SpawnCatalog = null;
             }
 
             if (LevelMenu != null)
@@ -144,6 +156,17 @@ namespace DevModeQoL
                 + "and while the level select list is open the game's own cancel handling closes the list first. "
                 + "While the search box has focus Escape leaves the search box first. Backspace never closes "
                 + "anything; the game binds it to the same cancel, but it stays plain text editing.");
+
+            ShowEveryItem = Config.Bind(
+                "2 - Menu",
+                "ShowEveryItem",
+                true,
+                "The spawn menu lists every item in the game's item registry. Vanilla builds the list "
+                + "from the items tagged for it and then drops the ones whose data still says they are "
+                + "not part of the early access build, which hides items that have long since shipped "
+                + "(Dinner Jacket among them). Items the game leaves out on purpose, such as weapons "
+                + "flagged as not usable by the player, stay out. Turn this off for the vanilla list. "
+                + "The menu is built once per game session, so a change applies from the next session.");
 
             LocalizeItemNames = Config.Bind(
                 "2 - Menu",

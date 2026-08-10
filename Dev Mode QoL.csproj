@@ -106,6 +106,7 @@
     <Compile Include="Patches\DevToolsManagerPatches.cs" />
     <Compile Include="Patches\TextInputPatches.cs" />
     <Compile Include="Plugin.cs" />
+    <Compile Include="SpawnMenuCatalog.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
   </ItemGroup>
   <ItemGroup>

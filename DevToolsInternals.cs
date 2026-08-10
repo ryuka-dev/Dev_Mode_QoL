@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
+using PerfectRandom.Sulfur.Core;
 using PerfectRandom.Sulfur.Core.DevTools;
 using PerfectRandom.Sulfur.Core.Items;
 using PerfectRandom.Sulfur.Core.Movement;
@@ -23,6 +24,8 @@ namespace DevModeQoL
         private static FieldInfo selectorButtonsField;
         private static FieldInfo selectedTextField;
         private static FieldInfo filterInputFieldField;
+        private static FieldInfo itemListsField;
+        private static MethodInfo addToItemListMethod;
         private static FieldInfo selectorItemField;
         private static FieldInfo selectorItemNameField;
         private static FieldInfo selectorTextField;
@@ -146,6 +149,59 @@ namespace DevModeQoL
         }
 
         /// <summary>
+        /// The items the manager will turn into spawn menu buttons, grouped by the category name
+        /// it filed them under. The dictionary instance is the manager's own: entries may be added
+        /// through <see cref="AddToItemList"/>, but nothing else about it is ours to change.
+        /// </summary>
+        internal static Dictionary<string, Dictionary<ItemId, ItemDefinition>> GetItemLists(
+            DevToolsManager manager)
+        {
+            Resolve();
+
+            if (manager == null || itemListsField == null)
+            {
+                return null;
+            }
+
+            try
+            {
+                return itemListsField.GetValue(manager)
+                    as Dictionary<string, Dictionary<ItemId, ItemDefinition>>;
+            }
+            catch (Exception exception)
+            {
+                Plugin.Log.LogWarning("Could not read the spawn menu item lists: " + exception.Message);
+                return null;
+            }
+        }
+
+        /// <summary>
+        /// Files one item under the category the game itself would give it. The game applies its
+        /// own rules here, including the ones that leave an item out on purpose, and ignores an
+        /// item it has already filed.
+        /// </summary>
+        internal static void AddToItemList(DevToolsManager manager, ItemDefinition item)
+        {
+            Resolve();
+
+            if (manager == null || item == null || addToItemListMethod == null)
+            {
+                return;
+            }
+
+            try
+            {
+                addToItemListMethod.Invoke(manager, new object[] { item });
+            }
+            catch (Exception exception)
+            {
+                // One item the game cannot categorise must not cost the whole spawn menu.
+                Plugin.Log.LogWarning(
+                    "Could not add '" + item.name + "' to the spawn menu: " + exception.Message);
+            }
+        }
+
+        /// <summary>
         /// The item a spawn menu button stands for, or null when the button stands for something
         /// else (a unit, an attribute, a mutation) or when the field cannot be read.
         /// </summary>
@@ -251,6 +307,16 @@ namespace DevModeQoL
             {
                 Plugin.Log.LogWarning(
                     "DevToolsManager.filterInputField not found; Backspace will clear the search box.");
+            }
+
+            itemListsField = AccessTools.Field(typeof(DevToolsManager), "itemListsByCategory");
+            addToItemListMethod = AccessTools.Method(
+                typeof(DevToolsManager), "AddToItemList", new[] { typeof(ItemDefinition) });
+            if (itemListsField == null || addToItemListMethod == null)
+            {
+                Plugin.Log.LogWarning(
+                    "DevToolsManager item list internals not found; the spawn menu keeps the "
+                    + "game's own item list.");
             }
 
             selectorItemField = AccessTools.Field(typeof(SelectorButton), "item");

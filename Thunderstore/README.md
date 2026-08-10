@@ -36,6 +36,18 @@ select list as it always did.
 `Escape` does reach a focused search box, which uses it to stop editing; only once the box has let
 go does `Escape` start closing menus.
 
+## Every item is in the spawn menu
+
+Some items the game ships simply cannot be found in the spawn menu - `Dinner Jacket` is one of them.
+The overlay never asks the game which items exist: it collects the items tagged for the menu, then
+drops every item whose data still says it is not part of the early access build. That flag is read
+nowhere else in the entire game, so those items drop, sell and equip perfectly normally - only the
+overlay refuses to list them. In v0.18.5 it hides 17 of them, twelve of which are oils and scrolls.
+
+The list is now completed from the game's own item registry before the menu is built, and the filter
+is lifted while it is built. Items the game leaves out **on purpose**, such as weapons flagged as not
+usable by the player, stay out.
+
 ## The overlay follows the game language
 
 The game is fully localized; the developer overlay is not. It labels spawn menu buttons with the
@@ -120,6 +132,17 @@ Escape closes the spawn menu and the developer overlay.
 ```ini
 [2 - Menu]
 CloseWithEscape = true
+```
+
+### ShowEveryItem
+
+The spawn menu lists every item in the game's item registry, including the ones vanilla hides behind
+its early access filter. The menu is built once per game session, so a change applies from the next
+session.
+
+```ini
+[2 - Menu]
+ShowEveryItem = true
 ```
 
 ### LocalizeItemNames

@@ -113,6 +113,33 @@ table costs pinyin search and nothing else.
 `Tests/PinyinMatching` exercises the matcher without the game - the matcher and the table reader
 only use the base class library, so they compile and run on their own.
 
+### 5. Every item is in the spawn menu
+
+Some items the game ships cannot be found in the spawn menu at all - `Dinner Jacket` is one of them.
+The overlay never asks the item registry what exists. It asks the asset system for everything
+carrying the `ItemDefinitions` label, sorts the results into categories, and then drops any item
+whose `includedInEarlyAccess` flag is off before it builds the buttons.
+
+That flag is read in exactly one place in the entire game: that filter. It changes no drop table, no
+vendor, no recipe and no save. So an item that shipped without anyone flipping the flag back on is a
+completely normal item that only the developer overlay refuses to list. In v0.18.5 that is 17 items:
+`Dinner Jacket`, `Robot Cooking`, `ShopKey`, both `NotUse` weapons and twelve oils and scrolls.
+
+This mod completes the list right before the game turns it into buttons:
+
+| Step | What it does |
+| --- | --- |
+| Item registry sweep | Offers every item in `ItemDatabase` - the registry `ItemId` indexes - to the game's own categorisation. Anything the label pass missed gets filed under the category the game itself would pick. |
+| Early access filter | Turned off for the length of that one method, by lifting the flag and putting it straight back afterwards. Nothing outside the overlay ever sees a value the game's data did not put there. |
+
+Items the game leaves out **on purpose** stay out: a weapon flagged as not usable by the player is
+still skipped, because the decision is still made by the game's own code. The demo filter next to
+the early access one is left alone as well - in a demo build an excluded item really is absent, and
+the game refuses to spawn it anyway.
+
+Because the sweep starts from the registry rather than from a list of known names, an item added in
+a future game build is picked up without changing this mod, whichever of the two gaps it falls into.
+
 ## Configuration
 
 `BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg`
@@ -122,6 +149,7 @@ only use the base class library, so they compile and run on their own.
 | `1 - Free Camera / InheritOrientationOnEnter` | `true` | Inherit the player view direction when entering the free camera. |
 | `1 - Free Camera / InheritOrientationOnExit` | `true` | Hand the free camera direction back to the player after a teleport. |
 | `2 - Menu / CloseWithEscape` | `true` | Escape closes the spawn menu / the overlay. |
+| `2 - Menu / ShowEveryItem` | `true` | The spawn menu lists every item in the game's item registry. |
 | `2 - Menu / LocalizeItemNames` | `true` | Spawn menu item buttons show the translated item name. |
 | `2 - Menu / SearchEveryLanguage` | `true` | The search box matches item names in any loaded language. |
 | `2 - Menu / PinyinSearch` | `true` | The search box also matches Chinese names by their pinyin. |
@@ -151,8 +179,12 @@ msbuild "Dev Mode QoL.csproj" /p:Configuration=Release /p:DeployToSulfurProfile=
 
 - Developer mode only. Without it the overlay never turns on and the mod stays inert.
 - Everything is driven by the dev tools lifecycle (`TurnOn`, `TurnOff`, `TeleportPlayer`,
-  `ShowOptions`, `HideOptions`, `SpecialCancel`, `AfterListsPopulated`, `SetFilter`) and by the
-  game's own language switch notification; no polling and no scene or object name guessing.
+  `ShowOptions`, `HideOptions`, `SpecialCancel`, `PopulateSpawnMenuItems`, `AfterListsPopulated`,
+  `SetFilter`) and by the game's own language switch notification; no polling and no scene or
+  object name guessing.
+- The spawn menu is built once per game session, so `ShowEveryItem` applies from the next session.
+  The flag it lifts is put back by a Harmony finalizer, so it is restored even if the game's own
+  population throws.
 - Every private field the plugin reads (`cameraController`, `levelPanel`, `selectorButtons`,
   `selectedText`, `filterInputField`, and the three on `SelectorButton`) is optional: if a future
   game build renames one, the affected step degrades instead of failing.
