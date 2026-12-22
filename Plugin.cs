@@ -162,10 +162,10 @@ namespace DevModeQoL
                 "ShowEveryItem",
                 true,
                 "The spawn menu lists every item in the game's item registry. Vanilla builds the list "
-                + "from the items tagged for it and then drops the ones whose data still says they are "
-                + "not part of the early access build, which hides items that have long since shipped "
-                + "(Dinner Jacket among them). Items the game leaves out on purpose, such as weapons "
-                + "flagged as not usable by the player, stay out. Turn this off for the vanilla list. "
+                + "from the items tagged for it and then drops the ones flagged as unreleased or as "
+                + "hidden from the developer tools. Unreleased items are listed but the game itself "
+                + "still refuses to spawn them. Weapons flagged as not usable by the player stay out. "
+                + "Turn this off for the vanilla list. "
                 + "The menu is built once per game session, so a change applies from the next session.");
 
             LocalizeItemNames = Config.Bind(

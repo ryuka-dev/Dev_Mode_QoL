@@ -115,27 +115,25 @@ only use the base class library, so they compile and run on their own.
 
 ### 5. Every item is in the spawn menu
 
-Some items the game ships cannot be found in the spawn menu at all - `Dinner Jacket` is one of them.
-The overlay never asks the item registry what exists. It asks the asset system for everything
-carrying the `ItemDefinitions` label, sorts the results into categories, and then drops any item
-whose `includedInEarlyAccess` flag is off before it builds the buttons.
-
-That flag is read in exactly one place in the entire game: that filter. It changes no drop table, no
-vendor, no recipe and no save. So an item that shipped without anyone flipping the flag back on is a
-completely normal item that only the developer overlay refuses to list. In v0.18.5 that is 17 items:
-`Dinner Jacket`, `Robot Cooking`, `ShopKey`, both `NotUse` weapons and twelve oils and scrolls.
+Some items in the game's data cannot be found in the spawn menu at all - the `Beluga` weapon is one
+of them. The overlay never asks the item registry what exists. It asks the asset system for
+everything carrying the `ItemDefinitions` label, sorts the results into categories, and then drops
+any item flagged `unreleased` or `hideFromDevtools` before it builds the buttons. In game version
+1.1.1 that is 33 unreleased items and 5 hidden ones.
 
 This mod completes the list right before the game turns it into buttons:
 
 | Step | What it does |
 | --- | --- |
 | Item registry sweep | Offers every item in `ItemDatabase` - the registry `ItemId` indexes - to the game's own categorisation. Anything the label pass missed gets filed under the category the game itself would pick. |
-| Early access filter | Turned off for the length of that one method, by lifting the flag and putting it straight back afterwards. Nothing outside the overlay ever sees a value the game's data did not put there. |
+| Hiding flags | `unreleased` and `hideFromDevtools` are cleared for the length of that one method and put straight back afterwards, also when the method fails. Nothing outside the overlay ever sees a value the game's data did not put there. |
 
-Items the game leaves out **on purpose** stay out: a weapon flagged as not usable by the player is
-still skipped, because the decision is still made by the game's own code. The demo filter next to
-the early access one is left alone as well - in a demo build an excluded item really is absent, and
-the game refuses to spawn it anyway.
+Being listed does not make an unreleased item spawnable. The game checks `unreleased` again when an
+item is spawned, dropped or sold, and by then the flag is back, so clicking such an item does
+nothing. Items that are only hidden from the developer tools spawn normally.
+
+A weapon flagged as not usable by the player is still skipped, because that decision is made by the
+game's own categorisation. Deprecated items and items from another edition of the game stay out too.
 
 Because the sweep starts from the registry rather than from a list of known names, an item added in
 a future game build is picked up without changing this mod, whichever of the two gaps it falls into.

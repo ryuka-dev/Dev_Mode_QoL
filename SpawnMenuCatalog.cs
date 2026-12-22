@@ -12,10 +12,8 @@ namespace DevModeQoL
     ///
     /// The overlay does not read the game's item registry. It asks the asset system for everything
     /// carrying the <c>ItemDefinitions</c> label, files each result under a category, and then
-    /// drops any item whose <see cref="ItemDefinition.includedInEarlyAccess"/> flag is off before
-    /// building the buttons. That flag is read in exactly one place in the whole game - that filter
-    /// - so an item shipped without the flag being flipped is a fully working item that only the
-    /// developer overlay refuses to show. Dinner Jacket is one of seventeen such items in v0.18.5.
+    /// drops, among others, every item flagged <see cref="ItemDefinition.unreleased"/> or
+    /// <see cref="ItemDefinition.hideFromDevtools"/> before building the buttons.
     ///
     /// Both gaps are closed here, right before the game turns its lists into buttons:
     ///
@@ -24,21 +22,29 @@ namespace DevModeQoL
     ///    the label pass missed gets filed; an item it already has is ignored; an item the game
     ///    leaves out on purpose - a weapon flagged as not usable by the player - stays out, because
     ///    the decision is still the game's own.
-    /// 2. The early access filter is lifted for the length of that one method by turning the flag
-    ///    on and turning it back off afterwards, so nothing outside the overlay ever sees a value
-    ///    the game's data did not put there.
+    /// 2. The two flags are cleared for the length of that one method and put back afterwards.
+    ///    <c>unreleased</c> also decides <see cref="ItemDefinition.AllowedInGame"/>, which keeps an
+    ///    item out of shops, loot and the inventory, so it must never stay cleared: outside the
+    ///    method the game still treats the item as unreleased, and refuses to spawn it.
     ///
-    /// The demo filter next to it is left alone: in a demo build an excluded item is genuinely
-    /// absent, and the game refuses to spawn it anyway.
+    /// The other filters are left alone: a deprecated item, or one that belongs to a different
+    /// edition of the game, stays out of the menu.
     /// </summary>
     internal sealed class SpawnMenuCatalog : IDisposable
     {
+        /// <summary>An item's flags as the game's data had them.</summary>
+        private struct OriginalFlags
+        {
+            public ItemDefinition Item;
+            public bool Unreleased;
+            public bool HideFromDevtools;
+        }
+
         /// <summary>
-        /// The items whose early access flag this service turned on, in the order it turned them
-        /// on, so the original value can be put back. Empty whenever the game is not inside
-        /// <c>PopulateSpawnMenuItems</c>.
+        /// The items whose flags this service cleared, with the values to put back. Empty whenever
+        /// the game is not inside <c>PopulateSpawnMenuItems</c>.
         /// </summary>
-        private readonly List<ItemDefinition> lifted = new List<ItemDefinition>();
+        private readonly List<OriginalFlags> lifted = new List<OriginalFlags>();
 
         /// <summary>
         /// The game is about to turn its item lists into buttons. This is the last moment where
@@ -46,8 +52,8 @@ namespace DevModeQoL
         /// </summary>
         public void OnPopulatingItems(DevToolsManager manager)
         {
-            // A previous pass that never reached its finalizer must not leave a flag lifted.
-            RestoreEarlyAccessFlags();
+            // A previous pass that never reached its finalizer must not leave a flag cleared.
+            RestoreHidingFlags();
 
             if (!Plugin.ShowEveryItem.Value || manager == null)
             {
@@ -62,18 +68,18 @@ namespace DevModeQoL
             }
 
             int added = AddItemsTheLabelPassMissed(manager, lists);
-            int unhidden = LiftEarlyAccessFilter(lists);
+            int unhidden = LiftHidingFlags(lists);
 
             Plugin.LogVerbose(
                 "Spawn menu catalog: " + CountItems(lists) + " item(s) listed, " + added
                 + " of them added from the item database, " + unhidden
-                + " shown past the early access filter.");
+                + " shown past the unreleased and hidden flags.");
         }
 
         /// <summary>The game has built its buttons; the item data goes back as it was.</summary>
         public void OnItemsPopulated()
         {
-            RestoreEarlyAccessFlags();
+            RestoreHidingFlags();
         }
 
         /// <summary>
@@ -116,43 +122,46 @@ namespace DevModeQoL
         }
 
         /// <summary>
-        /// Turns the early access flag on for the items that are about to become buttons, and
-        /// remembers every item it changed. Returns how many were changed.
+        /// Clears the flags that would keep an item from becoming a button, and remembers what
+        /// every changed item had. Returns how many items were changed.
         /// </summary>
-        private int LiftEarlyAccessFilter(Dictionary<string, Dictionary<ItemId, ItemDefinition>> lists)
+        private int LiftHidingFlags(Dictionary<string, Dictionary<ItemId, ItemDefinition>> lists)
         {
-            AsyncAssetLoading assets = StaticInstance<AsyncAssetLoading>.Instance;
-
-            // The filter only bites in a full build; anywhere else there is nothing to lift.
-            if (assets == null || !assets.IsFullGame)
-            {
-                return 0;
-            }
-
             foreach (Dictionary<ItemId, ItemDefinition> category in lists.Values)
             {
                 foreach (ItemDefinition item in category.Values)
                 {
-                    if (item == null || item.includedInEarlyAccess)
+                    if (item == null || (!item.unreleased && !item.hideFromDevtools))
                     {
                         continue;
                     }
 
-                    item.includedInEarlyAccess = true;
-                    lifted.Add(item);
+                    // Recorded before the change, so a failure in between cannot lose the original.
+                    lifted.Add(new OriginalFlags
+                    {
+                        Item = item,
+                        Unreleased = item.unreleased,
+                        HideFromDevtools = item.hideFromDevtools
+                    });
+
+                    item.unreleased = false;
+                    item.hideFromDevtools = false;
                 }
             }
 
             return lifted.Count;
         }
 
-        private void RestoreEarlyAccessFlags()
+        private void RestoreHidingFlags()
         {
-            for (int i = 0; i < lifted.Count; i++)
+            // Newest first: should an item ever be recorded twice, its first record is the original.
+            for (int i = lifted.Count - 1; i >= 0; i--)
             {
-                if (lifted[i] != null)
+                OriginalFlags original = lifted[i];
+                if (original.Item != null)
                 {
-                    lifted[i].includedInEarlyAccess = false;
+                    original.Item.unreleased = original.Unreleased;
+                    original.Item.hideFromDevtools = original.HideFromDevtools;
                 }
             }
 
@@ -185,7 +194,7 @@ namespace DevModeQoL
 
         public void Dispose()
         {
-            RestoreEarlyAccessFlags();
+            RestoreHidingFlags();
         }
     }
 }
