@@ -1,6 +1,6 @@
 {
   "name": "Dev_Mode_QoL",
-  "version_number": "1.2.0",
+  "version_number": "1.2.1",
   "website_url": "https://github.com/ryuka-dev/Dev_Mode_QoL",
   "description": "Developer overlay quality of life: localized item and level names, search by any language or pinyin, free camera keeps the view direction, Escape closes the F3 menu.",
   "dependencies": [

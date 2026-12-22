@@ -16,7 +16,7 @@ namespace DevModeQoL
     {
         public const string PluginGuid = "ryuka.sulfur.dev_mode_qol";
         public const string PluginName = "Dev Mode QoL";
-        public const string PluginVersion = "1.2.0";
+        public const string PluginVersion = "1.2.1";
 
         internal static ManualLogSource Log { get; private set; }
 

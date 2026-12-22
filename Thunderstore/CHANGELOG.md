@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.2.1
+
+- Fixed the spawn menu for game version 1.1. The update removed the item flag this mod relied on, so 1.2.0 fell back to the vanilla item list and logged an error when you quit.
+- The spawn menu now shows the 33 unreleased items in 1.1 (the new `Beluga` weapon is one of them) and 5 items the game hides from its developer tools.
+- Unreleased items are only listed. The game refuses to spawn them, so clicking one does nothing.
+- This version needs game 1.1 or newer. On an older build, stay on 1.2.0.
+
 ## 1.2.0
 
 - The spawn menu now lists every item the game has. Vanilla builds the list from the items tagged

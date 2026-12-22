@@ -1,193 +1,148 @@
 [font=Arial Black][color=DarkOrange][size=5][b]Dev Mode QoL[/b][/size][/color][/font]
 
-Quality of life fixes for SULFUR's developer overlay ([color=#ffff00]F3[/color]). Developer mode only - without it the
-mod stays inert.
+Small fixes for SULFUR's developer overlay ([color=#ffff00]F3[/color]). You need developer mode for any of this. Without it the mod does nothing.
 
-[color=RoyalBlue][b]The free camera keeps the view direction[/b][/color]
+Version 1.2.1 and up need game version 1.1 or newer.
 
-Vanilla drops the view direction on both sides of the F3 transition, so the free camera starts
-facing wherever it was left and the player comes back facing wherever they left. Both hand-overs
-now work:
+[color=RoyalBlue][b]The free camera keeps your view direction[/b][/color]
+
+In vanilla, the free camera opens facing wherever you last left it, and your character's view doesn't follow it when you close it. With this mod:
 
 [list]
-[*]Entering the free camera continues from the direction the player was looking at.[/*]
-[*]Leaving the free camera [b]after teleporting with [color=#ffff00]T[/color][/b] makes the player look where the free[/*]
+[*]Opening the free camera starts from the direction you were looking.[/*]
+[*]If you teleport with [color=#ffff00]T[/color] and then close it, you keep looking where the camera was looking.[/*]
+[*]If you close it without teleporting, you're back at your original spot with your original view.[/*]
 [/list]
-  camera was looking at the moment the overlay closed.
-[list]
-[*]Leaving the free camera [b]without[/b] a teleport changes nothing: the player returns to the[/*]
-[/list]
-  original spot with the original view direction, because the free camera can be far away from it.
+[color=RoyalBlue][b]Escape closes the overlay[/b][/color]
 
-The teleport is remembered per free camera session and forgotten every time the overlay opens.
-
-[color=RoyalBlue][b]Escape leaves the overlay[/b][/color]
-
-Vanilla only closes the overlay with [color=#ffff00]F3[/color]. Escape now backs out one layer at a time.
+In vanilla only [color=#ffff00]F3[/color] closes it. Now [color=#ffff00]Escape[/color] does too, one step at a time:
 
 [list=1]
-[*]Level select list open - the game's own cancel closes the list, as before.[/*]
-[*]Spawn menu open - Escape closes the spawn menu.[/*]
-[*]Free camera only - Escape closes the overlay, exactly like [color=#ffff00]F3[/color].[/*]
+[*]If the level select list is open, it closes that (vanilla already did this).[/*]
+[*]If the spawn menu is open, it closes that.[/*]
+[*]Otherwise it closes the overlay, same as [color=#ffff00]F3[/color].[/*]
 [/list]
-Gamepad cancel behaviour is unchanged.
+If you're typing in the search box, the first [color=#ffff00]Escape[/color] just takes you out of the box.
 
-The game binds both [color=#ffff00]Escape[/color] and [color=#ffff00]Backspace[/color] to the same UI cancel, so [color=#ffff00]Backspace[/color] used to close the
-spawn menu, and one press in the search box threw away everything typed instead of deleting one
-character. [color=#ffff00]Backspace[/color] now never closes anything - that is [color=#ffff00]Escape[/color]'s job - and in the search box it
-is plain text editing. The game's own handling is untouched, so [color=#ffff00]Backspace[/color] still closes the level
-select list as it always did.
+[color=#ffff00]Backspace[/color] is fixed as well. The game treats it as cancel, so it used to close the spawn menu, and pressing it in the search box wiped everything you had typed. Now it deletes one character and leaves the spawn menu open. It still closes the level select list like before.
 
-[color=#ffff00]Escape[/color] does reach a focused search box, which uses it to stop editing; only once the box has let
-go does [color=#ffff00]Escape[/color] start closing menus.
+Gamepad controls are unchanged.
 
-[color=RoyalBlue][b]Every item is in the spawn menu[/b][/color]
+[color=RoyalBlue][b]Hidden items in the spawn menu[/b][/color]
 
-Some items the game ships simply cannot be found in the spawn menu - [color=#ffff00]Dinner Jacket[/color] is one of them.
-The overlay never asks the game which items exist: it collects the items tagged for the menu, then
-drops every item whose data still says it is not part of the early access build. That flag is read
-nowhere else in the entire game, so those items drop, sell and equip perfectly normally - only the
-overlay refuses to list them. In v0.18.5 it hides 17 of them, twelve of which are oils and scrolls.
+The game leaves some items out of its own spawn menu. In 1.1 that's 33 unreleased items, including the [color=#ffff00]Beluga[/color] weapon, and 5 more that are hidden from the developer tools. This mod lists them all.
 
-The list is now completed from the game's own item registry before the menu is built, and the filter
-is lifted while it is built. Items the game leaves out [b]on purpose[/b], such as weapons flagged as not
-usable by the player, stay out.
+You can't spawn the unreleased ones. The game blocks them, so clicking one does nothing. The other 5 spawn normally. None of this changes what shops sell or what enemies drop.
 
-[color=RoyalBlue][b]The overlay follows the game language[/b][/color]
+Weapons the player can't use, like enemy guns, are still left out.
 
-The game is fully localized; the developer overlay is not. It labels spawn menu buttons with the
-untranslated authoring name - even though it already [i]sorts[/i] them by the translated one - and level
-buttons with the level's authoring identifier only.
+[color=RoyalBlue][b]Item and level names in your language[/b][/color]
+
+The overlay normally shows internal English names even if you play in another language.
 
 [list]
-[*]Spawn menu item buttons and the "selected" label now show the item name in the game's language,[/*]
+[*]Item buttons and the "selected" label use the same item names as your inventory.[/*]
+[*]Level buttons keep their internal name ([color=#ffff00]Act_01_Caves 2: MakerSet_Caves_B[/color]) and get a second line with the real one ([color=#ffff00]Caves II[/color]).[/*]
+[*]You can search for an item by its name in any language the game has loaded, or by its internal name. [color=#ffff00]bandage[/color], [color=#ffff00]绷带[/color] and [color=#ffff00]Verband[/color] all find the same item.[/*]
+[*]Names update when you switch language.[/*]
 [/list]
-  the same one the inventory shows.
-[list]
-[*]Level select buttons keep their identifier line ([color=#ffff00]Act_01_Caves 2: MakerSet_Caves_B[/color]) and gain a[/*]
-[/list]
-  second line with the name the player sees in game ([color=#ffff00]Caves II[/color]).
-[list]
-[*]The search box now finds an item by its name in [b]any[/b] language the game has loaded, as well as[/*]
-[/list]
-  by its internal asset name. Type [color=#ffff00]bandage[/color], [color=#ffff00]绷带[/color] or [color=#ffff00]Verband[/color] and the same button shows up.
-[list]
-[*]Chinese names are also found by their pinyin, so there is no need to switch input method - see[/*]
-[/list]
-  below.
-[list]
-[*]Everything is rebuilt when the language is switched.[/*]
-[/list]
-The overlay also never had the game's font localization, so its labels use a latin-only font and a
-Chinese, Japanese, Korean or Cyrillic name draws blank. A label that cannot draw the text it was
-given is handed the font the game uses for the current language; a label that already copes keeps
-the overlay's original font, so an English game looks exactly as before.
+The overlay's own font can't draw Chinese, Japanese, Korean or Cyrillic, so those names would come out blank. Labels that need it switch to the font the game uses for your language.
 
-Names come from the game's own localization terms, so they always agree with the rest of the game.
-Unit, attribute and mutation buttons, the category buttons and the overlay readouts carry no
-translation in the game's data and keep the game's own labels.
+Units, attributes, mutations and category buttons stay in English because the game has no translations for them.
 
 [color=RoyalBlue][b]Pinyin search[/b][/color]
 
-Typing a Chinese name into the search box means switching input method for one word and switching
-back. The search accepts the latin spelling instead, typed the way a Chinese keyboard is typed.
-
-Every one of these finds 手枪:
+You can find Chinese item names by typing pinyin, so you don't have to switch input method for one word. All of these find 手枪:
 
 [code]shouqiang    full syllables
 sq           initials
 shouq        full syllable, then an initial
 sqiang       an initial, then a full syllable
-shouqia      a syllable left half-typed
+shouqia      last syllable not finished
 shq          zh / ch / sh typed in full[/code]
-A character read several ways is found under any of them, and ü is spelled both ways:
+Characters with more than one reading match on any of them, and ü can be typed as v or u:
 
 [code]xdq   sdq        both find 霰弹枪, because 霰 reads xian or san
 zjq   cjq        both find 重机枪, because 重 reads zhong or chong
 lvjian lujian    both find 绿箭[/code]
-A character with several readings matches on any of them, spaces and brackets in a name are stepped
-over rather than typed, and [color=#ffff00]qiang[/color] finds 手枪 as well - the match works anywhere in the name. Only
-a query written in latin letters is treated as pinyin; a query that already contains Chinese goes
-through plain text search.
+The match can start anywhere in the name, so [color=#ffff00]qiang[/color] finds 手枪 too. You can skip spaces and brackets.
 
 [color=RoyalBlue][b]Configuration[/b][/color]
 
-Settings live in [color=#ffff00]BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg[/color].
+Settings are in [color=#ffff00]BepInEx/config/ryuka.sulfur.dev_mode_qol.cfg[/color].
 
 [color=DodgerBlue][b]InheritOrientationOnEnter[/b][/color]
 
-Entering the free camera keeps the direction the player was looking at.
+The free camera starts from the direction you were looking.
 
 [code][1 - Free Camera]
 InheritOrientationOnEnter = true[/code]
 [color=DodgerBlue][b]InheritOrientationOnExit[/b][/color]
 
-Leaving the free camera hands the camera direction back to the player, but only when the player
-was teleported with [color=#ffff00]T[/color] during that session.
+After a teleport with [color=#ffff00]T[/color], you keep the camera's direction when you close the free camera.
 
 [code][1 - Free Camera]
 InheritOrientationOnExit = true[/code]
 [color=DodgerBlue][b]CloseWithEscape[/b][/color]
 
-Escape closes the spawn menu and the developer overlay.
+[color=#ffff00]Escape[/color] closes the spawn menu and the overlay.
 
 [code][2 - Menu]
 CloseWithEscape = true[/code]
 [color=DodgerBlue][b]ShowEveryItem[/b][/color]
 
-The spawn menu lists every item in the game's item registry, including the ones vanilla hides behind
-its early access filter. The menu is built once per game session, so a change applies from the next
-session.
+Lists the items the game hides from the spawn menu. The menu is built the first time you open it, so restart the game after changing this.
 
 [code][2 - Menu]
 ShowEveryItem = true[/code]
 [color=DodgerBlue][b]LocalizeItemNames[/b][/color]
 
-Spawn menu item buttons show the item name in the language the game is set to. Turn this off to see
-the authoring names instead.
+Shows item names in your language. Turn it off to see the internal names.
 
 [code][2 - Menu]
 LocalizeItemNames = true[/code]
 [color=DodgerBlue][b]SearchEveryLanguage[/b][/color]
 
-The search box matches an item name in any language the game has loaded, as well as its internal
-asset name. Turn this off to search the visible names only.
+Searches item names in every loaded language, plus the internal names. Turn it off to search only the names you see.
 
 [code][2 - Menu]
 SearchEveryLanguage = true[/code]
 [color=DodgerBlue][b]PinyinSearch[/b][/color]
 
-The search box also matches Chinese names by how they are pronounced. Only applies to a query typed
-in latin letters.
+Finds Chinese names by pinyin.
 
 [code][2 - Menu]
 PinyinSearch = true[/code]
 [color=DodgerBlue][b]ShowLevelNames[/b][/color]
 
-Level select buttons get a second line with the level name the player sees in game.
+Adds the in-game level name to the level select buttons.
 
 [code][2 - Menu]
 ShowLevelNames = true[/code]
 [color=DodgerBlue][b]VerboseLogging[/b][/color]
 
-Logs every camera hand-over, overlay close and localization pass. Diagnostics only, it does not
-change behaviour.
+Writes extra details to the log. Only useful when reporting a bug.
 
 [code][3 - Diagnostics]
 VerboseLogging = false[/code]
 [color=RoyalBlue][b]Compatibility[/b][/color]
 
-Only touches the developer overlay, so it does not interact with gameplay mods. It patches
-[color=#ffff00]DevToolsManager[/color] and the developer level list, reads the game's localization data, and adds
-nothing to the normal game loop.
+The mod only changes the developer overlay, so it shouldn't conflict with gameplay mods.
 
 [color=RoyalBlue][b]Credits[/b][/color]
 
-Pinyin readings are derived from the Unicode Han Database (Unicode License). The pinyin search
-behaviour follows [url=https://modrinth.com/mod/justenoughcharacters]Just Enough Characters[/url].
+Pinyin readings come from the Unicode Han Database (Unicode License). The pinyin search works like [url=https://modrinth.com/mod/justenoughcharacters]Just Enough Characters[/url].
 
 [font=Arial Black][color=DarkOrange][size=5][b]Changelog[/b][/size][/color][/font]
 
+[color=RoyalBlue][b]1.2.1[/b][/color]
+
+[list]
+[*]Fixed the spawn menu for game version 1.1. The update removed the item flag this mod relied on, so 1.2.0 fell back to the vanilla item list and logged an error when you quit.[/*]
+[*]The spawn menu now shows the 33 unreleased items in 1.1 (the new [color=#ffff00]Beluga[/color] weapon is one of them) and 5 items the game hides from its developer tools.[/*]
+[*]Unreleased items are only listed. The game refuses to spawn them, so clicking one does nothing.[/*]
+[*]This version needs game 1.1 or newer. On an older build, stay on 1.2.0.[/*]
+[/list]
 [color=RoyalBlue][b]1.2.0[/b][/color]
 
 [list]
